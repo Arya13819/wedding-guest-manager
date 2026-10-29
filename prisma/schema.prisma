@@ -1,0 +1,218 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  SUPER_ADMIN
+  ORGANIZER
+}
+
+enum AccountType {
+  COUPLE
+  PLANNER
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  DEMO_DONE
+  WON
+  LOST
+}
+
+enum Plan {
+  TRIAL
+  STARTER
+  PREMIUM
+  AGENCY
+}
+
+enum GuestCategory {
+  FAMILY
+  FRIENDS
+  COLLEAGUES
+  OTHER
+}
+
+enum RsvpStatus {
+  PENDING
+  CONFIRMED
+  DECLINED
+}
+
+enum InvitationStatus {
+  NOT_SENT
+  SENT
+  VIEWED
+}
+
+enum FoodPreference {
+  VEGETARIAN
+  NON_VEGETARIAN
+}
+
+enum ReminderChannel {
+  WHATSAPP
+  SMS
+  EMAIL
+}
+
+enum ReminderStatus {
+  SCHEDULED
+  SENT
+  FAILED
+  CANCELLED
+}
+
+model User {
+  id            String      @id @default(cuid())
+  email         String      @unique
+  name          String
+  passwordHash  String
+  role          Role        @default(ORGANIZER)
+  accountType   AccountType @default(COUPLE)
+  company       String      @default("")
+  phone         String      @default("")
+  notes         String      @default("")
+  /// How many weddings this client may own (couples 1, planners more).
+  weddingLimit  Int         @default(1)
+  /// Suspended accounts cannot sign in. Guest invitation links keep working.
+  active        Boolean     @default(true)
+  lastLoginAt   DateTime?
+  createdAt     DateTime    @default(now())
+  weddings      Wedding[]
+  auditLogs     AuditLog[]  @relation("AuditTarget")
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String
+  actorName String
+  targetId  String?
+  target    User?    @relation("AuditTarget", fields: [targetId], references: [id], onDelete: SetNull)
+  action    String
+  detail    String   @default("")
+  createdAt DateTime @default(now())
+
+  @@index([targetId, createdAt])
+  @@index([createdAt])
+}
+
+model Wedding {
+  id          String     @id @default(cuid())
+  ownerId     String
+  owner       User       @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  partnerOne  String
+  partnerTwo  String
+  weddingDate DateTime
+  venue       String
+  city        String     @default("")
+  blessing    String     @default("")
+  message     String     @default("")
+  rsvpDeadline DateTime?
+  plan        Plan       @default(TRIAL)
+  /// Maximum real (non-sample) guests. Set per plan, overridable by the admin.
+  guestLimit  Int        @default(25)
+  /// After this date the wedding becomes read-only for the organizer.
+  expiresAt   DateTime?
+  createdAt   DateTime   @default(now())
+  events      Event[]
+  guests      Guest[]
+  reminders   Reminder[]
+}
+
+model Event {
+  id          String   @id @default(cuid())
+  weddingId   String
+  wedding     Wedding  @relation(fields: [weddingId], references: [id], onDelete: Cascade)
+  title       String
+  startsAt    DateTime
+  venue       String
+  description String   @default("")
+  dressCode   String   @default("")
+
+  @@index([weddingId, startsAt])
+}
+
+model Guest {
+  id               String           @id @default(cuid())
+  weddingId        String
+  wedding          Wedding          @relation(fields: [weddingId], references: [id], onDelete: Cascade)
+  token            String           @unique @default(cuid())
+  name             String
+  familyName       String           @default("")
+  category         GuestCategory    @default(FAMILY)
+  phone            String           @default("")
+  email            String           @default("")
+  /// Seats reserved on the invitation (guest + family/plus-ones).
+  invitedCount     Int              @default(1)
+  plusOneAllowed   Boolean          @default(false)
+  invitationStatus InvitationStatus @default(NOT_SENT)
+  invitedAt        DateTime?
+  viewedAt         DateTime?
+  rsvpStatus       RsvpStatus       @default(PENDING)
+  /// Number of people attending (0 unless CONFIRMED).
+  attendees        Int              @default(0)
+  foodPreference   FoodPreference?
+  dietaryNotes     String           @default("")
+  respondedAt      DateTime?
+  isDemo           Boolean          @default(false)
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  activity         RsvpActivity[]
+
+  @@index([weddingId, rsvpStatus])
+  @@index([weddingId, category])
+}
+
+model RsvpActivity {
+  id        String     @id @default(cuid())
+  guestId   String
+  guest     Guest      @relation(fields: [guestId], references: [id], onDelete: Cascade)
+  status    RsvpStatus
+  attendees Int        @default(0)
+  source    String     @default("guest") // guest | organizer
+  createdAt DateTime   @default(now())
+
+  @@index([createdAt])
+}
+
+model Reminder {
+  id          String          @id @default(cuid())
+  weddingId   String
+  wedding     Wedding         @relation(fields: [weddingId], references: [id], onDelete: Cascade)
+  title       String
+  message     String          @default("")
+  channel     ReminderChannel @default(WHATSAPP)
+  scheduledAt DateTime
+  /// ALL, PENDING, or a GuestCategory value.
+  target      String          @default("PENDING")
+  status      ReminderStatus  @default(SCHEDULED)
+  createdAt   DateTime        @default(now())
+
+  @@index([weddingId, scheduledAt])
+}
+
+/// Enquiries from the public landing page; worked by the super admin.
+model Lead {
+  id        String     @id @default(cuid())
+  name      String
+  phone     String
+  email     String     @default("")
+  kind      AccountType @default(COUPLE)
+  city      String     @default("")
+  volume    String     @default("")
+  message   String     @default("")
+  source    String     @default("website")
+  status    LeadStatus @default(NEW)
+  notes     String     @default("")
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@index([status, createdAt])
+}

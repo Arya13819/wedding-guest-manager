@@ -1,0 +1,35 @@
+import { redirect } from "next/navigation";
+import { getCurrentUser } from "@/lib/auth";
+import { Mandala } from "@/components/ornament";
+import { LoginForm } from "./login-form";
+
+export const metadata = { title: "Sign in" };
+
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; error?: string }> }) {
+  const sp = await searchParams;
+  const me = await getCurrentUser();
+  if (me) redirect(me.role === "SUPER_ADMIN" && !me.impersonator ? "/admin" : "/dashboard");
+  return (
+    <main className="relative grid min-h-dvh lg:grid-cols-2">
+      <section className="relative hidden flex-col justify-between overflow-hidden bg-ink p-12 text-ivory lg:flex">
+        <Mandala className="pointer-events-none absolute -right-32 -top-32 h-[34rem] w-[34rem] text-gold/20" />
+        <Mandala className="pointer-events-none absolute -bottom-24 -left-24 h-96 w-96 text-gold/10" />
+        <p className="eyebrow !text-gold">Wedding Guest Manager</p>
+        <div className="relative">
+          <h1 className="font-serif text-6xl leading-[1.05]">Every guest,<br /><em className="text-gold">gracefully</em> accounted for.</h1>
+          <p className="mt-6 max-w-md text-ivory/70">Invitations, RSVPs, food preferences and reminders for the big fat Indian wedding — without a single spreadsheet.</p>
+        </div>
+        <p className="text-xs text-ivory/40">Designed for families who host with heart.</p>
+      </section>
+      <section className="flex items-center justify-center px-5 py-12">
+        <div className="w-full max-w-sm animate-fade-up">
+          <Mandala className="mb-6 h-12 w-12 text-gold" />
+          <h2 className="text-4xl">Welcome back</h2>
+          <p className="mb-8 mt-2 text-sm text-ink-mute">Sign in to manage your wedding guest list.</p>
+          {sp.error === "no-wedding" && <p className="mb-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">No wedding is set up for this account yet. Run the seed script.</p>}
+          <LoginForm next={sp.next} />
+        </div>
+      </section>
+    </main>
+  );
+}

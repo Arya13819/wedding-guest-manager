@@ -1,0 +1,32 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body { @apply bg-ivory text-ink font-sans antialiased; }
+  h1, h2, h3 { @apply font-serif font-medium tracking-tight; }
+  .font-serif { font-variant-numeric: lining-nums; }
+  ::selection { background: #EFE6D0; }
+  :focus-visible { @apply outline-none ring-2 ring-gold/60 ring-offset-2 ring-offset-ivory; }
+  input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+}
+
+@layer components {
+  .card { @apply rounded-2xl border border-line bg-white shadow-card; }
+  .eyebrow { @apply text-[11px] font-medium uppercase tracking-[0.18em] text-gold-dark; }
+  .input {
+    @apply w-full rounded-xl border border-line-strong bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-mute
+      transition-colors hover:border-ink-mute focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/30 disabled:bg-ivory-deep disabled:text-ink-mute;
+  }
+  .input-error { @apply border-red-400 focus:border-red-500 focus:ring-red-200; }
+  .divider-gold { @apply h-px w-full bg-gradient-to-r from-transparent via-gold/60 to-transparent; }
+}
+
+@keyframes fade-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.animate-fade-up { animation: fade-up .45s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes shimmer { 100% { transform: translateX(100%); } }
+.skeleton { position: relative; overflow: hidden; @apply rounded-xl bg-ivory-deep; }
+.skeleton::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.7), transparent); animation: shimmer 1.4s infinite; }
+@media (prefers-reduced-motion: reduce) { .animate-fade-up, .skeleton::after { animation: none; } }
