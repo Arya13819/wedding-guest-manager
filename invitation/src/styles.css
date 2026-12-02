@@ -197,4 +197,3 @@ body{font-variant-numeric:lining-nums;font-feature-settings:"lnum" 1}
 .events .eyebrow{letter-spacing:.2em;font-size:11.5px}
 /* Blossom-only decorations are hidden in the other themes */
 .strip,.bow,.couple,.lily-c,.cover-strip{display:none}
-.glare{display:none}

@@ -6,42 +6,6 @@ import { SvgDefs, FloralCorner, Ganesh, Divider, EventArt, Petals } from './Art.
 const mapsUrl = (q) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
 const pad = (n) => String(n).padStart(2, '0');
 
-/* ───────── 3D tilt: follows finger / mouse, and phone tilt where allowed without a prompt ───────── */
-function useTilt(max = 9, gyro = false) {
-  const ref = useRef(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    let raf = 0, lastPointer = 0;
-    const apply = (x, y) => { // x, y in 0..1
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        el.style.setProperty('--ry', `${((x - .5) * 2 * max).toFixed(2)}deg`);
-        el.style.setProperty('--rx', `${((.5 - y) * 2 * max).toFixed(2)}deg`);
-        el.style.setProperty('--gx', `${(x * 100).toFixed(1)}%`);
-        el.style.setProperty('--gy', `${(y * 100).toFixed(1)}%`);
-      });
-    };
-    const move = (e) => { lastPointer = Date.now(); const r = el.getBoundingClientRect(); apply((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); };
-    const leave = () => apply(.5, .5);
-    const orient = (e) => {
-      if (Date.now() - lastPointer < 1500 || e.gamma == null) return;
-      const c = (v) => Math.min(1, Math.max(0, v));
-      apply(c(.5 + e.gamma / 50), c(.5 + (e.beta - 45) / 50));
-    };
-    el.addEventListener('pointermove', move); el.addEventListener('pointerleave', leave); el.addEventListener('pointercancel', leave);
-    // iOS asks for permission for motion; we don't prompt guests, so tilt-by-phone works where no prompt is needed (most Android).
-    const useGyro = gyro && 'DeviceOrientationEvent' in window && typeof DeviceOrientationEvent.requestPermission !== 'function';
-    if (useGyro) window.addEventListener('deviceorientation', orient);
-    return () => {
-      cancelAnimationFrame(raf);
-      el.removeEventListener('pointermove', move); el.removeEventListener('pointerleave', leave); el.removeEventListener('pointercancel', leave);
-      if (useGyro) window.removeEventListener('deviceorientation', orient);
-    };
-  }, [max, gyro]);
-  return ref;
-}
-
 /* ───────── reveal-on-scroll wrapper ───────── */
 function Reveal({ children, className = '', as: Tag = 'div', delay = 0 }) {
   const ref = useRef(null);
@@ -88,12 +52,9 @@ function Book({ phase, onOpen, onSkip }) {
 /* ───────── hero ───────── */
 /* Reference-style card (blossom theme): quote → two families with addresses → request line → couple */
 function BlossomCard() {
-  const tilt = useTilt(8, true);
   return (
     <section className="hero bl-hero" aria-label="स्वागत">
-      <div className="c3-idle"><div className="c3" ref={tilt}>
       <div className="arch">
-        <span className="glare" aria-hidden="true" />
         <div className="strip" aria-hidden="true"><LilyStrip /></div>
         <div className="arch-in">
           <Bow /><LilyCorner className="l" /><LilyCorner className="r" /><CoupleHeart />
@@ -113,7 +74,6 @@ function BlossomCard() {
           </p>
         </div>
       </div>
-      </div></div>
       <div className="scrollcue" aria-hidden="true"><span /></div>
     </section>
   );
@@ -247,17 +207,7 @@ function Countdown() {
 function Events() {
   const ref = useRef(null);
   const [idx, setIdx] = useState(0);
-  const flow = () => {
-    const el = ref.current; if (!el) return;
-    const center = el.scrollLeft + el.clientWidth / 2;
-    for (const c of el.children) {
-      const off = Math.max(-1.6, Math.min(1.6, (c.offsetLeft + c.offsetWidth / 2 - center) / (c.offsetWidth + 16)));
-      c.style.setProperty('--off', off.toFixed(3)); c.style.setProperty('--abs', Math.abs(off).toFixed(3));
-    }
-  };
-  useEffect(() => { flow(); window.addEventListener('resize', flow); return () => window.removeEventListener('resize', flow); }, []);
   const onScroll = () => {
-    flow();
     const el = ref.current; const card = el.children[0]; if (!card) return;
     const step = card.offsetWidth + parseFloat(getComputedStyle(el).columnGap || 16);
     setIdx(Math.min(C.events.length - 1, Math.round(el.scrollLeft / step)));
@@ -297,11 +247,10 @@ function Events() {
 /* ───────── moments (illustrations; real photos if supplied) ───────── */
 function Moments() {
   const photos = C.photos;
-  const tilt = useTilt(10);
   return (
     <section className="moments" aria-label="शुभ विवाह">
       <Reveal><p className="eyebrow en">Moments</p><h2 className="hi sec-title">शुभ विवाह</h2></Reveal>
-      <Reveal className="arches-3d"><div className="arches" ref={tilt}>
+      <Reveal className="arches">
         {photos.length >= 2 ? (
           <>
             <div className="arch-card a1"><img src={photos[0]} alt="संजू और गुड्डू" loading="lazy" /></div>
@@ -313,7 +262,7 @@ function Moments() {
             <div className="arch-card a2 art"><EventArt type="rings" /><span className="hi">शुभ विवाह</span></div>
           </>
         )}
-      </div></Reveal>
+      </Reveal>
     </section>
   );
 }
