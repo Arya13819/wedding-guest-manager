@@ -189,3 +189,40 @@ export function ArchFrame() {
     </svg>
   );
 }
+
+/* ───────── light line-art backgrounds (watermark style) ───────── */
+export function MandalaLine({ className = '' }) {
+  return (
+    <svg className={className} viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+      <g fill="none" stroke="url(#gGold)" strokeWidth=".9">
+        <circle cx="100" cy="100" r="96" strokeDasharray="1 4" strokeLinecap="round" strokeWidth="1.4" />
+        <circle cx="100" cy="100" r="88" />
+        {Array.from({ length: 24 }).map((_, i) => <path key={'a' + i} d="M100 14 C 106 20, 106 28, 100 34 C 94 28, 94 20, 100 14Z" transform={`rotate(${i * 15} 100 100)`} />)}
+        <circle cx="100" cy="100" r="64" />
+        {Array.from({ length: 12 }).map((_, i) => <path key={'b' + i} d="M100 38 C 114 50, 114 66, 100 78 C 86 66, 86 50, 100 38Z M100 46 C 106 54, 106 62, 100 70 C 94 62, 94 54, 100 46Z" transform={`rotate(${i * 30} 100 100)`} />)}
+        <circle cx="100" cy="100" r="22" />
+        {Array.from({ length: 8 }).map((_, i) => <path key={'c' + i} d="M100 80 C 104 86, 104 92, 100 96 C 96 92, 96 86, 100 80Z" transform={`rotate(${i * 45} 100 100)`} />)}
+        <circle cx="100" cy="100" r="4" />
+      </g>
+      {Array.from({ length: 12 }).map((_, i) => <circle key={'d' + i} cx="100" cy="30" r="1.6" fill="url(#gGold)" transform={`rotate(${i * 30 + 15} 100 100)`} />)}
+    </svg>
+  );
+}
+
+export function LilyLine({ className = '' }) {
+  const petal = 'M0 0 C 9 -6, 12 -20, 7 -32 C 5 -37, 2 -40, 0 -42 C -2 -38, -6 -35, -8 -30 C -12 -20, -8 -6, 0 0Z';
+  return (
+    <svg className={className} viewBox="0 0 120 140" aria-hidden="true" focusable="false">
+      <g fill="none" stroke="url(#gGold)" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M20 138 C 30 110, 42 92, 58 70 M40 104 C 26 96, 18 84, 16 70 C 30 76, 38 88, 40 104Z M50 88 C 62 84, 72 86, 82 94 C 70 98, 58 96, 50 88Z" />
+        <path d="M70 52 C 82 40, 92 34, 104 32 M98 33 C 102 26, 101 18, 96 12 C 92 18, 92 26, 98 33Z" />
+        <g transform="translate(58 66) rotate(-10)">
+          {[0, 60, 120, 180, 240, 300].map(a => <path key={a} d={petal} transform={`rotate(${a})`} />)}
+          {[20, 80, 140, 200, 260, 320].map(a => <path key={'s' + a} d="M0 0 L0 -15" transform={`rotate(${a})`} />)}
+          <circle r="2.5" />
+        </g>
+      </g>
+      {[[12, 50], [100, 70], [34, 26], [90, 120]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="1.5" fill="url(#gGold)" />)}
+    </svg>
+  );
+}

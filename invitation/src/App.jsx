@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { CONFIG as C } from './config.js';
 import { LilyStrip, LilyCorner, CoupleHeart, Bow } from './Blossom.jsx';
-import { ArchFrame } from './Icons.jsx';
+import { ArchFrame, MandalaLine, LilyLine } from './Icons.jsx';
 import { SvgDefs, FloralCorner, Ganesh, Divider, EventArt, Petals } from './Art.jsx';
 
 const mapsUrl = (q) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
@@ -224,7 +224,7 @@ function Events() {
         <div className="car" ref={ref} onScroll={onScroll} tabIndex={0} role="region" aria-label="कार्यक्रम कार्ड, बाएँ-दाएँ स्वाइप करें">
           {C.events.map((e, i) => (
             <article className="ev" key={e.id} aria-label={`${i + 1} / ${C.events.length}`}>
-              <div className="ev-top"><EventArt type={e.art} /></div>
+              <div className="ev-top"><MandalaLine className="bg-mandala" /><LilyLine className="bg-lily l" /><LilyLine className="bg-lily r" /><EventArt type={e.art} /></div>
               <div className="ev-body">
                 <h3 className="hi">{e.name}</h3>
                 <Divider />
@@ -274,6 +274,8 @@ function Moments() {
 function Venue({ v }) {
   return (
     <Reveal className="venue">
+      <MandalaLine className="bg-mandala tl" /><MandalaLine className="bg-mandala br" />
+      <LilyLine className="bg-lily tr" /><LilyLine className="bg-lily bl" />
       <p className="eyebrow en tiny-sp">{v.title}</p>
       <h3 className="hi">{v.name}</h3>
       {v.lines.map((l, i) => <p key={i} className="hi small">{l}</p>)}

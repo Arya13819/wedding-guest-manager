@@ -213,3 +213,19 @@ body{font-variant-numeric:lining-nums;font-feature-settings:"lnum" 1}
 .arch-card.art{padding-top:18%;padding-bottom:34%}
 .arch-card .lily-c{width:36%;bottom:-6px}
 .arch-card.art{padding-top:24%;padding-bottom:30%}
+
+/* ───── light line-art backgrounds behind icons & in venue cards ───── */
+.ev-top{position:relative;overflow:hidden}
+.ev-top .event-art{position:relative;z-index:1}
+.ev-top .bg-mandala{position:absolute;left:50%;top:50%;width:230px;height:230px;translate:-50% -50%;opacity:.28;pointer-events:none}
+.ev-top .bg-lily{position:absolute;bottom:-6px;width:74px;opacity:.32;pointer-events:none}
+.ev-top .bg-lily.l{left:4px}.ev-top .bg-lily.r{right:4px;transform:scaleX(-1)}
+.ev-top::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:radial-gradient(circle,rgba(197,154,98,.35) 0 1px,transparent 1.4px);background-size:14px 14px;
+  -webkit-mask-image:radial-gradient(circle at 50% 50%,transparent 0 30%,#000 75%);mask-image:radial-gradient(circle at 50% 50%,transparent 0 30%,#000 75%)}
+.venue{position:relative;overflow:hidden}
+.venue>*:not(.bg-mandala):not(.bg-lily){position:relative;z-index:1}
+.venue .bg-mandala{position:absolute;width:190px;height:190px;opacity:.2;pointer-events:none}
+.venue .bg-mandala.tl{top:-95px;left:-95px}.venue .bg-mandala.br{bottom:-95px;right:-95px}
+.venue .bg-lily{position:absolute;width:82px;opacity:.26;pointer-events:none}
+.venue .bg-lily.tr{top:6px;right:8px;transform:scaleX(-1)}.venue .bg-lily.bl{bottom:6px;left:8px}
