@@ -15,6 +15,9 @@ Upload the `dist/` folder (after `npm run build`) to any static host — the bui
 
 Then open the public URL and use the WhatsApp button — it shares the live address.
 
+## Music
+`public/music.mp3` is an original, copyright-free tune (shehnai-style melody in raag Khamaj, tanpura, dholak) made by `node scripts/make-music.mjs out.wav` and encoded with `ffmpeg -i out.wav -b:a 96k public/music.mp3`. Edit the notes in the script to change the tune.
+
 ## Optional media
 - Music: put an mp3 in `public/` and set `audioSrc: './music.mp3'` — a mute button appears automatically; playback starts only after the guest taps to open.
 - Photos: add two or more images to `public/photos/` and set `photos: ['./photos/1.jpg','./photos/2.jpg']` — they replace the illustrated arches.

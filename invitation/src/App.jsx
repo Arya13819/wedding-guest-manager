@@ -308,7 +308,7 @@ export default function App() {
   const [phase, setPhase] = useState(location.hash === '#open' ? 'open' : 'closed'); // (#open skips the book) closed → opening → open
   const audioRef = useRef(null);
   const [playing, setPlaying] = useState(false);
-  const startMusic = () => { if (C.audioSrc && audioRef.current) audioRef.current.play().then(() => setPlaying(true)).catch(() => {}); };
+  const startMusic = () => { const el = audioRef.current; if (C.audioSrc && el) { el.volume = 0.55; el.play().then(() => setPlaying(true)).catch(() => {}); } };
   const open = () => {
     if (phase !== 'closed') return;
     startMusic();
