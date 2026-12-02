@@ -122,3 +122,5 @@ html[data-theme="blossom"]{
 [data-theme="blossom"] .bl-hero .couple{width:112px}
 /* the reference card has no falling petals */
 [data-theme="blossom"] .petals{display:none}
+[data-theme="blossom"] .ev-top{height:156px}
+[data-theme="blossom"] .ev-top .event-art{width:164px;height:124px}

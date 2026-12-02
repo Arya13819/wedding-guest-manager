@@ -23,6 +23,24 @@ export function SvgDefs() {
         <radialGradient id="gLily" cx="50%" cy="85%" r="95%">
           <stop offset="0" stopColor="#F4C7B8" /><stop offset=".55" stopColor="#E7A596" /><stop offset="1" stopColor="#D9867A" />
         </radialGradient>
+        <linearGradient id="gFlame" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0" stopColor="#D8432B" /><stop offset=".55" stopColor="#F08A2C" /><stop offset="1" stopColor="#F9C74F" />
+        </linearGradient>
+        <linearGradient id="gHenna" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#B4532A" /><stop offset="1" stopColor="#7A2E12" />
+        </linearGradient>
+        <linearGradient id="gLilyPetal" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0" stopColor="#FCEBDD" /><stop offset=".45" stopColor="#F3B5A2" /><stop offset="1" stopColor="#DE8676" />
+        </linearGradient>
+        <linearGradient id="gLilyBack" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0" stopColor="#F4CDBE" /><stop offset="1" stopColor="#C9695B" />
+        </linearGradient>
+        <linearGradient id="gLeaf2" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0" stopColor="#6F7F4E" /><stop offset="1" stopColor="#A9B585" />
+        </linearGradient>
+        <linearGradient id="gHole" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#7E7870" /><stop offset=".35" stopColor="#99938A" /><stop offset="1" stopColor="#A9A399" />
+        </linearGradient>
         <filter id="fWater" x="-20%" y="-20%" width="140%" height="140%">
           <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="4" result="n" />
           <feDisplacementMap in="SourceGraphic" in2="n" scale="3" />
@@ -95,62 +113,8 @@ export function Divider({ className = '' }) {
   );
 }
 
-/* Small ornament for each event (stroke illustrations, gold + burgundy) */
-export function EventArt({ type }) {
-  const g = '#B88F55', m = '#742B46';
-  const common = { fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round', strokeWidth: 2 };
-  let body;
-  switch (type) {
-    case 'kalash':
-      body = (<g {...common}>
-        <path d="M60 78 C 40 78 36 58 46 50 L 50 44 H 70 L 74 50 C 84 58 80 78 60 78Z" stroke={m} />
-        <path d="M46 56 H74 M44 64 H76" stroke={g} />
-        <ellipse cx="60" cy="38" rx="9" ry="10" stroke={g} />
-        <path d="M60 26 C 50 18 42 22 38 28 C 48 32 54 30 60 26 C 66 30 72 32 82 28 C 78 22 70 18 60 26Z" stroke="#7D9473" />
-        <path d="M60 14 C 64 8 60 4 60 4 C 56 8 60 14 60 14Z" stroke={g} />
-      </g>); break;
-    case 'mandala':
-      body = (<g {...common} stroke={m}>
-        <circle cx="60" cy="46" r="8" /><circle cx="60" cy="46" r="30" stroke={g} />
-        {Array.from({ length: 8 }).map((_, i) => <ellipse key={i} cx="60" cy="27" rx="6" ry="12" transform={`rotate(${i * 45} 60 46)`} />)}
-        <circle cx="60" cy="46" r="38" stroke={g} strokeDasharray="1 5" />
-      </g>); break;
-    case 'mehndi':
-      body = (<g {...common}>
-        <path d="M60 78 C 36 64 36 36 52 28 C 62 24 70 32 62 42 C 56 50 46 46 48 40" stroke={m} />
-        <path d="M60 78 C 84 64 84 36 68 28" stroke={m} />
-        <path d="M60 70 V46 M52 60 L60 54 L68 60" stroke={g} />
-        {[[40,40],[80,40],[60,20],[44,66],[76,66]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="2.4" stroke={g} />)}
-      </g>); break;
-    case 'drum':
-      body = (<g {...common}>
-        <ellipse cx="60" cy="34" rx="26" ry="8" stroke={m} />
-        <path d="M34 34 C 36 66 84 66 86 34" stroke={m} />
-        <path d="M40 40 L52 62 L64 40 L76 62 L84 42" stroke={g} />
-        <path d="M24 16 L48 30 M96 16 L72 30" stroke={g} /><circle cx="22" cy="15" r="3" stroke={g} /><circle cx="98" cy="15" r="3" stroke={g} />
-      </g>); break;
-    case 'horn':
-      body = (<g {...common}>
-        <path d="M28 66 L88 22 C 94 20 98 26 94 32 L40 74Z" stroke={m} />
-        <path d="M30 68 L22 76 M72 34 L82 44 M56 46 L66 56" stroke={g} />
-        <path d="M24 28 c4 -6 8 -6 8 0 s-6 8 -2 14 M100 56 c4 -6 8 -6 8 0" stroke={g} />
-      </g>); break;
-    case 'fire':
-      body = (<g {...common}>
-        <path d="M60 62 C 40 54 46 34 58 24 C 56 36 66 38 66 30 C 78 40 80 56 60 62Z" stroke={m} />
-        <path d="M60 58 C 52 54 54 46 60 40 C 62 46 68 48 66 54Z" stroke={g} />
-        <path d="M32 70 H88 M38 76 H82" stroke={g} />
-        <circle cx="26" cy="52" r="5" stroke={g} /><circle cx="94" cy="52" r="5" stroke={g} />
-      </g>); break;
-    default: // rings / reception
-      body = (<g {...common}>
-        <circle cx="48" cy="52" r="20" stroke={m} /><circle cx="72" cy="52" r="20" stroke={g} />
-        <path d="M60 22 l5 -8 l-5 -6 l-5 6z" stroke={g} />
-        <path d="M30 24 l4 4 M90 24 l-4 4 M20 40 h5 M95 40 h5" stroke={g} />
-      </g>);
-  }
-  return <svg viewBox="0 0 120 90" className="event-art" aria-hidden="true">{body}</svg>;
-}
+/* Event icons: illustrated set lives in Icons.jsx */
+export { EventIcon as EventArt } from './Icons.jsx';
 
 /* Falling petals — canvas, pointer-events:none, paused when tab hidden / reduced motion */
 export function Petals({ enabled = true }) {

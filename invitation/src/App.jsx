@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { CONFIG as C } from './config.js';
 import { LilyStrip, LilyCorner, CoupleHeart, Bow } from './Blossom.jsx';
+import { ArchFrame } from './Icons.jsx';
 import { SvgDefs, FloralCorner, Ganesh, Divider, EventArt, Petals } from './Art.jsx';
 
 const mapsUrl = (q) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
@@ -258,8 +259,10 @@ function Moments() {
           </>
         ) : (
           <>
-            <div className="arch-card a1 art"><EventArt type="fire" /><span className="hi">मंगल परिणय</span></div>
-            <div className="arch-card a2 art"><EventArt type="rings" /><span className="hi">शुभ विवाह</span></div>
+            <div className="arch-card a1 art"><ArchFrame /><LilyCorner className="l" /><LilyCorner className="r" />
+              <EventArt type="fire" /><span className="hi">मंगल परिणय</span><small className="hi">पाणिग्रहण संस्कार</small></div>
+            <div className="arch-card a2 art"><ArchFrame /><LilyCorner className="l" /><LilyCorner className="r" />
+              <EventArt type="rings" /><span className="hi">शुभ विवाह</span><small className="hi">11 दिसम्बर 2026</small></div>
           </>
         )}
       </Reveal>

@@ -2,25 +2,47 @@ import React from 'react';
 
 /* Hand-drawn lily + couple + ribbon, used by the "blossom" theme (hidden in other themes via CSS). */
 function Lily({ x, y, s = 1, rot = 0 }) {
-  const petal = 'M0 0 C 15 -10, 17 -32, 3 -48 C 0 -44, -2 -46, -3 -47 C -17 -32, -15 -10, 0 0Z';
+  // 3 back petals (deeper tone) + 3 front petals with pale throat, midrib, spots and a curled tip
+  const back = 'M0 0 C 12 -8, 16 -26, 8 -42 C 5 -47, 1 -50, -1 -52 C -3 -48, -9 -44, -12 -36 C -17 -22, -10 -7, 0 0Z';
+  const front = 'M0 0 C 13 -7, 18 -24, 12 -38 C 9 -45, 4 -49, 1 -54 C -1 -50, -6 -47, -10 -41 C -18 -28, -12 -8, 0 0Z';
   return (
     <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`}>
-      {[0, 60, 120, 180, 240, 300].map(a => (
+      {[60, 180, 300].map(a => <path key={a} d={back} fill="url(#gLilyBack)" stroke="#A9544A" strokeOpacity=".45" strokeWidth=".7" transform={`rotate(${a})`} />)}
+      {[0, 120, 240].map(a => (
         <g key={a} transform={`rotate(${a})`}>
-          <path d={petal} fill="url(#gLily)" stroke="#B9645A" strokeOpacity=".5" strokeWidth=".8" />
-          <path d="M0 -4 L0 -36" stroke="#A8554B" strokeOpacity=".35" strokeWidth=".8" />
-          {[[0, -26], [3, -20], [-3, -17], [1.5, -32], [-2, -11]].map(([cx, cy], k) => <circle key={k} cx={cx} cy={cy} r=".9" fill="#8E3F3A" opacity=".5" />)}
+          <path d={front} fill="url(#gLilyPetal)" stroke="#B35B4F" strokeOpacity=".5" strokeWidth=".7" />
+          <path d="M0 -3 C 1 -18, 2 -34, 1 -50" stroke="#FFF4EC" strokeOpacity=".85" strokeWidth="1.1" fill="none" />
+          <path d="M-5 -10 C -7 -22, -6 -32, -4 -40 M5 -10 C 7 -22, 7 -32, 6 -40" stroke="#C46A5C" strokeOpacity=".35" strokeWidth=".6" fill="none" />
+          {[[-2.5, -12], [2.8, -15], [-3, -19], [2.4, -21], [-1.4, -25], [3.2, -27]].map(([cx, cy], k) => <ellipse key={k} cx={cx} cy={cy} rx=".9" ry="1.4" fill="#8E3B33" opacity=".75" />)}
         </g>
       ))}
-      {[20, 80, 140, 200, 260, 320].map(a => (
-        <g key={a} transform={`rotate(${a})`}><path d="M0 0 L0 -17" stroke="#C9A25E" strokeWidth="1" /><ellipse cx="0" cy="-19" rx="1.6" ry="3.2" fill="#9A5A2A" /></g>
+      <circle r="5" fill="#EAE3B4" opacity=".9" />
+      {[15, 75, 135, 195, 255, 315].map(a => (
+        <g key={a} transform={`rotate(${a})`}>
+          <path d="M0 0 C 2 -8, 1 -16, 0 -22" stroke="#E5D3A1" strokeWidth=".9" fill="none" />
+          <ellipse cx="0" cy="-23" rx="1.3" ry="3.6" fill="#8C4A22" transform="rotate(70 0 -23)" />
+        </g>
       ))}
-      <circle r="3" fill="#E8C98A" />
+      <path d="M0 0 C -1 -10, 0 -20, 2 -28" stroke="#C9D39A" strokeWidth="1.2" fill="none" /><circle cx="2" cy="-29" r="1.8" fill="#9FAE6A" />
+    </g>
+  );
+}
+function Bud({ x, y, rot = 0, s = 1 }) {
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`}>
+      <path d="M0 18 C 0 10, -1 6, 0 0" stroke="#6F7F4E" strokeWidth="1.6" fill="none" />
+      <path d="M0 0 C 6 -6, 6 -20, 0 -30 C -6 -20, -6 -6, 0 0Z" fill="url(#gLilyBack)" stroke="#A9544A" strokeOpacity=".5" strokeWidth=".7" />
+      <path d="M0 -2 C 2 -12, 2 -22, 0 -29" stroke="#FFF4EC" strokeOpacity=".7" strokeWidth=".8" fill="none" />
     </g>
   );
 }
 function Leaf({ x, y, rot, s = 1 }) {
-  return <path transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`} d="M0 0 C 8 -10, 8 -28, 0 -40 C -8 -28, -8 -10, 0 0Z" fill="#8E9A6A" opacity=".85" />;
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`}>
+      <path d="M0 0 C 7 -12, 8 -34, 0 -52 C -8 -34, -7 -12, 0 0Z" fill="url(#gLeaf2)" stroke="#55623C" strokeOpacity=".6" strokeWidth=".6" />
+      <path d="M0 -2 C 1 -18, 1 -34, 0 -49" stroke="#E4EBC9" strokeOpacity=".7" strokeWidth=".8" fill="none" />
+    </g>
+  );
 }
 
 /** Tall left panel: laser-cut look (grey cut-outs) with lilies. */
@@ -34,8 +56,9 @@ export function LilyStrip() {
   return (
     <svg viewBox="0 0 80 420" preserveAspectRatio="xMidYMid slice" width="100%" height="100%" aria-hidden="true" focusable="false">
       <rect width="80" height="420" fill="#F0C6AF" />
-      {holes.map((d, i) => <path key={i} d={d} fill="#9C968D" />)}
-      {[[8, 80, 20], [70, 18, -30], [6, 240, 70], [72, 186, -50], [10, 392, 10], [72, 336, -20], [40, 168, 80], [44, 330, -70]].map(([x, y, r], i) => <Leaf key={i} x={x} y={y} rot={r} s={.9} />)}
+      {holes.map((d, i) => <path key={i} d={d} fill="url(#gHole)" stroke="#E7BBA4" strokeWidth="1" />)}
+      {[[8, 96, 20], [74, 26, -30], [4, 250, 60], [76, 190, -50], [10, 404, 10], [76, 344, -25], [42, 176, 80], [40, 338, -75], [60, 120, 30], [20, 300, -30]].map(([x, y, r], i) => <Leaf key={i} x={x} y={y} rot={r} s={.62} />)}
+      {[[70, 112, 25], [10, 236, -20], [68, 286, 30], [12, 30, -25]].map(([x, y, r], i) => <Bud key={i} x={x} y={y} rot={r} s={.7} />)}
       {lilies.map(([x, y, s, r], i) => <Lily key={i} x={x} y={y} s={s} rot={r} />)}
     </svg>
   );
@@ -44,8 +67,9 @@ export function LilyStrip() {
 export function LilyCorner({ className = '' }) {
   return (
     <svg className={`lily-c ${className}`} viewBox="0 0 110 110" aria-hidden="true" focusable="false">
-      <Leaf x={14} y={106} rot={-35} s={1.1} /><Leaf x={60} y={108} rot={25} s={1} /><Leaf x={90} y={100} rot={60} s={.9} />
-      <Lily x={40} y={72} s={.9} rot={15} /><Lily x={84} y={86} s={.62} rot={-20} /><Lily x={20} y={96} s={.5} rot={40} />
+      <Leaf x={14} y={110} rot={-40} s={.8} /><Leaf x={60} y={112} rot={20} s={.75} /><Leaf x={96} y={108} rot={62} s={.7} /><Leaf x={34} y={112} rot={-8} s={.7} />
+      <Bud x={92} y={62} rot={40} s={.8} />
+      <Lily x={40} y={74} s={.8} rot={15} /><Lily x={84} y={90} s={.55} rot={-20} /><Lily x={16} y={98} s={.45} rot={40} />
     </svg>
   );
 }

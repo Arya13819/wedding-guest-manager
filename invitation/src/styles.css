@@ -197,3 +197,19 @@ body{font-variant-numeric:lining-nums;font-feature-settings:"lnum" 1}
 .events .eyebrow{letter-spacing:.2em;font-size:11.5px}
 /* Blossom-only decorations are hidden in the other themes */
 .strip,.bow,.couple,.lily-c,.cover-strip{display:none}
+
+/* ───── moments: jharokha arch cards ───── */
+.arch-card.art{position:relative;padding:0;justify-content:center;gap:2px;padding-top:22%}
+.arch-frame{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.arch-card.art .event-art{width:74%;height:auto;position:relative;z-index:1}
+.arch-card.art span{position:relative;z-index:1;font-size:16px!important;font-weight:700!important;margin-top:4px}
+.arch-card.art small{position:relative;z-index:1;font-size:11.5px;color:var(--gold-d);line-height:1.4}
+.arch-card .lily-c{display:block;position:absolute;bottom:-4px;width:46%;opacity:.95}
+.arch-card .lily-c.l{left:-4px}.arch-card .lily-c.r{right:-4px;transform:scaleX(-1)}
+.arch-card.art{padding-bottom:30%}
+.arch-card.art{padding-top:24%;padding-bottom:24%;gap:0}
+.arch-card.art .event-art{flex:0 0 auto;width:66%;height:auto;aspect-ratio:120/90}
+.arch-card.art>*{flex-shrink:0}
+.arch-card.art{padding-top:18%;padding-bottom:34%}
+.arch-card .lily-c{width:36%;bottom:-6px}
+.arch-card.art{padding-top:24%;padding-bottom:30%}
