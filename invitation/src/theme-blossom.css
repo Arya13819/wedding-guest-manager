@@ -122,3 +122,66 @@ html[data-theme="blossom"]{
 [data-theme="blossom"] .bl-hero .couple{width:112px}
 /* the reference card has no falling petals */
 [data-theme="blossom"] .petals{display:none}
+
+/* ═════════════ 3D: depth, paper texture, tilt ═════════════ */
+html[data-theme="blossom"]{
+  --paper:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .22 0 0 0 0 .14 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* stacked shadows = visible card thickness */
+  --thick:0 1px 0 #EBCBB7,0 2px 0 #E4C0AA,0 3px 0 #DDB59E,0 4px 0 #D5AA92,0 5px 1px #C99C83;
+}
+/* letterpress text */
+[data-theme="blossom"] .bl-hero .hi,[data-theme="blossom"] .sec-title,[data-theme="blossom"] .ev h3,[data-theme="blossom"] .venue h3
+  {text-shadow:0 1px 0 rgba(255,255,255,.8),0 -1px 0 rgba(90,31,18,.14)}
+
+/* main card: idle sway → pointer/phone tilt → layered depth */
+[data-theme="blossom"] .bl-hero{perspective:1300px}
+[data-theme="blossom"] .c3-idle{width:100%;max-width:480px;transform-style:preserve-3d;animation:c3sway 9s ease-in-out infinite}
+@keyframes c3sway{0%,100%{transform:rotateX(2deg) rotateY(-4deg)}50%{transform:rotateX(-1deg) rotateY(4deg) translateY(-6px)}}
+[data-theme="blossom"] .c3{transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .35s cubic-bezier(.2,.7,.3,1)}
+[data-theme="blossom"] .bl-hero .arch{transform-style:preserve-3d;
+  background:var(--paper),linear-gradient(160deg,#FBE6D9,#F3D2BF);
+  box-shadow:var(--thick),0 34px 60px rgba(90,31,18,.28),0 8px 16px rgba(90,31,18,.14)}
+[data-theme="blossom"] .bl-hero .strip{transform:translateZ(26px);
+  box-shadow:6px 12px 18px rgba(70,25,14,.32),2px 3px 4px rgba(70,25,14,.2),inset 0 1px 0 rgba(255,255,255,.6)}
+[data-theme="blossom"] .bl-hero .arch-in{transform:translateZ(6px);
+  background:var(--paper),radial-gradient(120% 60% at 50% 30%,rgba(255,250,244,.92),rgba(250,226,212,.7));
+  box-shadow:inset 0 2px 6px rgba(90,31,18,.12),inset 0 -1px 0 rgba(255,255,255,.6)}
+[data-theme="blossom"] .bl-hero .bow{filter:drop-shadow(0 6px 5px rgba(70,25,14,.35)) drop-shadow(0 1px 1px rgba(70,25,14,.3))}
+[data-theme="blossom"] .bl-hero .couple{filter:drop-shadow(0 1px 0 rgba(255,255,255,.7)) drop-shadow(0 3px 3px rgba(70,25,14,.25))}
+[data-theme="blossom"] .glare{display:block;position:absolute;inset:0;z-index:5;pointer-events:none;border-radius:6px;transform:translateZ(30px);
+  background:radial-gradient(circle at var(--gx,35%) var(--gy,20%),rgba(255,255,255,.5),rgba(255,255,255,0) 45%);mix-blend-mode:soft-light}
+
+/* events: 3D cover-flow + card thickness + raised art */
+[data-theme="blossom"] .car{padding-block:18px 30px}
+[data-theme="blossom"] .ev{transform:perspective(900px) rotateY(calc(var(--off,0) * -30deg)) scale(calc(1 - var(--abs,0) * .1));
+  opacity:calc(1 - var(--abs,0) * .35);will-change:transform;
+  background:var(--paper),var(--ivory);box-shadow:var(--thick),0 22px 34px rgba(90,31,18,.2)}
+[data-theme="blossom"] .ev-top{background:var(--paper),radial-gradient(circle at 50% 0,#FFF6EE,#F2C9B3);
+  box-shadow:inset 0 -6px 12px rgba(90,31,18,.1),inset 0 2px 0 rgba(255,255,255,.7)}
+[data-theme="blossom"] .ev-top .event-art{filter:drop-shadow(0 1px 0 rgba(255,255,255,.9)) drop-shadow(0 4px 4px rgba(90,31,18,.3));transform:translateY(-2px)}
+
+/* moments: two arches floating in 3D */
+[data-theme="blossom"] .arches-3d{perspective:1000px}
+[data-theme="blossom"] .arches{transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .35s cubic-bezier(.2,.7,.3,1);padding-block:10px 20px}
+[data-theme="blossom"] .arch-card{background:var(--paper),var(--ivory);box-shadow:var(--thick),0 24px 36px rgba(90,31,18,.26)}
+[data-theme="blossom"] .arch-card.art{background:var(--paper),linear-gradient(180deg,#FFF6EE,#F2C9B3);position:relative}
+[data-theme="blossom"] .arch-card.art::before{content:"";position:absolute;inset:9px;border-radius:999px 999px 10px 10px;border:1px solid rgba(197,154,98,.6);
+  box-shadow:inset 0 3px 8px rgba(90,31,18,.14),0 1px 0 rgba(255,255,255,.7)}
+[data-theme="blossom"] .arch-card.art .event-art{filter:drop-shadow(0 1px 0 rgba(255,255,255,.9)) drop-shadow(0 5px 5px rgba(90,31,18,.3))}
+[data-theme="blossom"] .arch-card.a1{animation:arch1 7s ease-in-out infinite}
+[data-theme="blossom"] .arch-card.a2{animation:arch2 7s ease-in-out infinite}
+@keyframes arch1{0%,100%{transform:rotate(-5deg) translateX(8px) translateZ(0) rotateY(8deg)}50%{transform:rotate(-4deg) translateX(8px) translateZ(14px) rotateY(-4deg) translateY(-6px)}}
+@keyframes arch2{0%,100%{transform:rotate(4deg) translate(-8px,-14px) translateZ(30px) rotateY(-8deg)}50%{transform:rotate(3deg) translate(-8px,-20px) translateZ(40px) rotateY(4deg)}}
+
+/* other surfaces get the same paper + thickness */
+[data-theme="blossom"] .venue,[data-theme="blossom"] .cell,[data-theme="blossom"] .times div{background:var(--paper),var(--ivory);box-shadow:var(--thick),0 14px 26px rgba(90,31,18,.14)}
+[data-theme="blossom"] .cell{box-shadow:0 1px 0 #EBCBB7,0 2px 0 #E0BBA5,0 3px 1px #D5AA92,0 8px 14px rgba(90,31,18,.14)}
+[data-theme="blossom"] .btn{box-shadow:0 3px 0 #3E140B,0 8px 16px rgba(90,31,18,.3);transform:translateY(0)}
+[data-theme="blossom"] .btn:active{transform:translateY(2px);box-shadow:0 1px 0 #3E140B,0 4px 8px rgba(90,31,18,.3)}
+[data-theme="blossom"] .btn.ghost{box-shadow:0 3px 0 rgba(197,154,98,.55)}
+[data-theme="blossom"] .venue .btn,[data-theme="blossom"] .btn.phone{box-shadow:0 3px 0 #C59A62,0 8px 14px rgba(90,31,18,.16)}
+
+@media(prefers-reduced-motion:reduce){
+  [data-theme="blossom"] .c3-idle,[data-theme="blossom"] .arch-card.a1,[data-theme="blossom"] .arch-card.a2{animation:none}
+  [data-theme="blossom"] .ev{transform:none;opacity:1}
+}

@@ -23,6 +23,18 @@ export function SvgDefs() {
         <radialGradient id="gLily" cx="50%" cy="85%" r="95%">
           <stop offset="0" stopColor="#F4C7B8" /><stop offset=".55" stopColor="#E7A596" /><stop offset="1" stopColor="#D9867A" />
         </radialGradient>
+        <filter id="fInset" x="-20%" y="-20%" width="140%" height="140%">
+          <feComponentTransfer in="SourceAlpha" result="inv"><feFuncA type="table" tableValues="1 0" /></feComponentTransfer>
+          <feGaussianBlur in="inv" stdDeviation="2.4" result="b" />
+          <feOffset in="b" dx="1.6" dy="2.8" result="o" />
+          <feFlood floodColor="#2e2019" floodOpacity=".65" result="c" />
+          <feComposite in="c" in2="o" operator="in" result="s" />
+          <feComposite in="s" in2="SourceAlpha" operator="in" result="si" />
+          <feMerge><feMergeNode in="SourceGraphic" /><feMergeNode in="si" /></feMerge>
+        </filter>
+        <filter id="fLift" x="-30%" y="-30%" width="160%" height="160%">
+          <feDropShadow dx="1" dy="2.2" stdDeviation="1.4" floodColor="#6b2e1f" floodOpacity=".38" />
+        </filter>
         <filter id="fWater" x="-20%" y="-20%" width="140%" height="140%">
           <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="4" result="n" />
           <feDisplacementMap in="SourceGraphic" in2="n" scale="3" />

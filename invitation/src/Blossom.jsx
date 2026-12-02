@@ -34,16 +34,16 @@ export function LilyStrip() {
   return (
     <svg viewBox="0 0 80 420" preserveAspectRatio="xMidYMid slice" width="100%" height="100%" aria-hidden="true" focusable="false">
       <rect width="80" height="420" fill="#F0C6AF" />
-      {holes.map((d, i) => <path key={i} d={d} fill="#9C968D" />)}
+      <g filter="url(#fInset)">{holes.map((d, i) => <path key={i} d={d} fill="#9C968D" />)}</g>
       {[[8, 80, 20], [70, 18, -30], [6, 240, 70], [72, 186, -50], [10, 392, 10], [72, 336, -20], [40, 168, 80], [44, 330, -70]].map(([x, y, r], i) => <Leaf key={i} x={x} y={y} rot={r} s={.9} />)}
-      {lilies.map(([x, y, s, r], i) => <Lily key={i} x={x} y={y} s={s} rot={r} />)}
+      <g filter="url(#fLift)">{lilies.map(([x, y, s, r], i) => <Lily key={i} x={x} y={y} s={s} rot={r} />)}</g>
     </svg>
   );
 }
 
 export function LilyCorner({ className = '' }) {
   return (
-    <svg className={`lily-c ${className}`} viewBox="0 0 110 110" aria-hidden="true" focusable="false">
+    <svg className={`lily-c ${className}`} viewBox="0 0 110 110" aria-hidden="true" focusable="false" filter="url(#fLift)">
       <Leaf x={14} y={106} rot={-35} s={1.1} /><Leaf x={60} y={108} rot={25} s={1} /><Leaf x={90} y={100} rot={60} s={.9} />
       <Lily x={40} y={72} s={.9} rot={15} /><Lily x={84} y={86} s={.62} rot={-20} /><Lily x={20} y={96} s={.5} rot={40} />
     </svg>
