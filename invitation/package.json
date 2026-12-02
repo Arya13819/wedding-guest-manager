@@ -1,0 +1,4 @@
+{"name":"sanju-guddu-invitation","private":true,"version":"1.0.0","type":"module",
+"scripts":{"dev":"vite --host","build":"vite build","preview":"vite preview --host"},
+"dependencies":{"react":"^19.0.0","react-dom":"^19.0.0","@fontsource/cormorant-garamond":"^5.0.0","@fontsource/noto-serif-devanagari":"^5.0.0"},
+"devDependencies":{"vite":"^6.0.0","@vitejs/plugin-react":"^4.3.0"}}

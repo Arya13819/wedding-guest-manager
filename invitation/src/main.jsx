@@ -1,0 +1,20 @@
+import React from 'react';
+import { createRoot } from 'react-dom/client';
+import '@fontsource/cormorant-garamond/latin-400.css';
+import '@fontsource/cormorant-garamond/latin-500.css';
+import '@fontsource/cormorant-garamond/latin-600.css';
+import '@fontsource/cormorant-garamond/latin-400-italic.css';
+import '@fontsource/noto-serif-devanagari/devanagari-400.css';
+import '@fontsource/noto-serif-devanagari/devanagari-500.css';
+import '@fontsource/noto-serif-devanagari/devanagari-600.css';
+import '@fontsource/noto-serif-devanagari/devanagari-700.css';
+import './styles.css';
+import './theme-emerald.css';
+import './theme-blossom.css';
+import App from './App.jsx';
+// Default look is "blossom" (peach floral). Add ?theme=emerald or ?theme=classic to the URL for the other looks.
+const q = new URLSearchParams(location.search).get('theme');
+const theme = q === 'classic' || q === 'emerald' ? q : 'blossom';
+document.documentElement.dataset.theme = theme;
+const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.content = theme === 'emerald' ? '#0F3B32' : theme === 'blossom' ? '#F6DCCB' : '#F8E7EC';
+createRoot(document.getElementById('root')).render(<App />);

@@ -1,0 +1,124 @@
+/* ─────────────────────────────────────────────────────────────
+   "Blossom" — peach floral laser-cut card with ribbon & couple
+   Applies when <html data-theme="blossom"> (the default).
+   ───────────────────────────────────────────────────────────── */
+html[data-theme="blossom"]{
+  --blush:#F6DCCB; --ivory:#FDF3EA; --burg:#7A2E1D; --ink:#6A2A1C;
+  --gold:#C59A62; --gold-d:#8A5A2B; --rose:#C9806F; --olive:#7E8A5C; --brown-d:#5A1F12;
+}
+[data-theme="blossom"] body{background:#EFD3C1}
+[data-theme="blossom"] .bg{background:
+  radial-gradient(60% 40% at 15% 0%,#FFF6EE 0,transparent 70%),
+  radial-gradient(70% 50% at 95% 100%,#EDC0AA 0,transparent 70%),
+  linear-gradient(180deg,#F8E3D5,#F6DCCB 50%,#F9E6DA)}
+[data-theme="blossom"] .page{background:linear-gradient(180deg,rgba(253,243,234,.6),rgba(253,243,234,.25));box-shadow:0 0 60px rgba(122,46,29,.1)}
+@media(min-width:560px){[data-theme="blossom"] .page{border-inline:1px solid rgba(197,154,98,.45)}}
+[data-theme="blossom"] .hi,[data-theme="blossom"] .en{color:inherit}
+[data-theme="blossom"] .eyebrow{color:var(--gold-d)}
+[data-theme="blossom"] .sec-title{color:var(--burg);font-style:italic}
+[data-theme="blossom"] .btn{background:linear-gradient(135deg,#8E3B26,#5A1F12);border-color:#5A1F12;box-shadow:0 6px 16px rgba(90,31,18,.25)}
+[data-theme="blossom"] .btn.ghost{background:transparent;color:var(--burg);border-color:var(--gold);box-shadow:none}
+[data-theme="blossom"] .btn.phone{background:var(--ivory);color:var(--burg)}
+[data-theme="blossom"] :focus-visible{outline-color:var(--burg)}
+
+/* ── gate / book: peach cover with lily strip ── */
+[data-theme="blossom"] .gate{background:radial-gradient(circle at 50% 45%,#FFF4EC 0,#F6DCCB 50%,#E4B8A2 100%)}
+[data-theme="blossom"] .hint,[data-theme="blossom"] .skip{color:var(--burg)}
+[data-theme="blossom"] .cover{background:linear-gradient(160deg,#FCEADF 0,#F6D8C6 60%,#EEC8B3 100%);box-shadow:inset 0 0 0 1px rgba(197,154,98,.6),inset 8px 0 16px rgba(90,31,18,.12)}
+[data-theme="blossom"] .cover::before{background:none}
+[data-theme="blossom"] .cover-strip{display:block;position:absolute;left:10px;top:10px;bottom:10px;width:26%;border:2px double #C59A62;overflow:hidden}
+[data-theme="blossom"] .cover .frame.f1{left:calc(26% + 16px)}[data-theme="blossom"] .cover .frame.f2{display:none}
+[data-theme="blossom"] .cover .orn.o1,[data-theme="blossom"] .cover .orn.o3{display:none}
+[data-theme="blossom"] .cover-body{margin-left:28%}
+[data-theme="blossom"] .cover .gold{background:none;color:var(--burg);-webkit-text-fill-color:var(--burg)}
+[data-theme="blossom"] .cover .big{font-style:italic;font-size:26px}
+[data-theme="blossom"] .cover .names{font-size:14px;letter-spacing:.14em}
+[data-theme="blossom"] .cover .date{font-size:10.5px;letter-spacing:.2em}
+[data-theme="blossom"] .book-inner{background:linear-gradient(135deg,#FDF3EA,#F6DCCB)}
+
+/* ── hero: the card ── */
+[data-theme="blossom"] .hero{padding:26px 12px 64px;align-items:center}
+[data-theme="blossom"] .hero .corner{display:none}
+[data-theme="blossom"] .arch{display:grid;grid-template-columns:clamp(62px,19vw,88px) 1fr;gap:8px;max-width:440px;border-radius:6px;padding:8px;
+  border:1px solid rgba(197,154,98,.7);background:linear-gradient(160deg,#FBE6D9,#F3D2BF);box-shadow:0 26px 50px rgba(90,31,18,.22),0 4px 10px rgba(90,31,18,.12)}
+[data-theme="blossom"] .strip{display:block;position:relative;overflow:hidden;border:3px double #C59A62;border-radius:2px;outline:1px solid rgba(197,154,98,.5);outline-offset:3px;margin:4px}
+[data-theme="blossom"] .strip svg{position:absolute;inset:0}
+[data-theme="blossom"] .arch-in{position:relative;overflow:hidden;border:1px solid rgba(197,154,98,.45);border-radius:2px;padding:64px 12px 168px;
+  background:radial-gradient(120% 60% at 50% 30%,rgba(255,250,244,.85),rgba(250,226,212,.6))}
+[data-theme="blossom"] .bow{display:block;position:absolute;top:4px;left:50%;width:104px;translate:-50% 0;z-index:2;filter:drop-shadow(0 3px 3px rgba(90,31,18,.25))}
+[data-theme="blossom"] .lily-c{display:block;position:absolute;bottom:-4px;width:clamp(78px,26vw,108px);opacity:.95}
+[data-theme="blossom"] .lily-c.l{left:-6px}[data-theme="blossom"] .lily-c.r{right:-6px;transform:scaleX(-1)}
+[data-theme="blossom"] .couple{display:block;position:absolute;bottom:22px;left:50%;width:118px;translate:-50% 0}
+[data-theme="blossom"] .hero .gold-t{color:var(--gold-d)}
+[data-theme="blossom"] .hero .sub{color:var(--rose);font-style:italic}
+[data-theme="blossom"] .hero .names .big{color:var(--burg);font-size:clamp(38px,11vw,54px);font-style:italic}
+[data-theme="blossom"] .hero .names .sang{color:var(--gold-d)}
+[data-theme="blossom"] .hero .eng{color:var(--gold-d);font-weight:600}
+[data-theme="blossom"] .hero .date{color:var(--burg)}
+[data-theme="blossom"] .hero .msg{color:var(--ink);font-style:italic;font-weight:600;font-size:14px}
+[data-theme="blossom"] .scrollcue{border-color:var(--gold-d)}[data-theme="blossom"] .scrollcue span{background:var(--gold-d)}
+
+/* ── date scroll & countdown ── */
+[data-theme="blossom"] .paper{background:linear-gradient(180deg,#FFF8F1,#F8E0D2)}
+[data-theme="blossom"] .knot{background:radial-gradient(circle at 35% 30%,#D98877,#8E3B26)}
+[data-theme="blossom"] .fringe{background:repeating-linear-gradient(90deg,#C9806F 0 2px,#C59A62 2px 3px)}
+[data-theme="blossom"] .cell{background:var(--ivory);border-color:var(--gold)}
+[data-theme="blossom"] .cell b{color:var(--burg)}
+[data-theme="blossom"] .note{color:#8a5446}
+
+/* ── events ── */
+[data-theme="blossom"] .ev{background:var(--ivory);border-color:rgba(197,154,98,.7);box-shadow:0 14px 30px rgba(90,31,18,.14)}
+[data-theme="blossom"] .ev-top{background:radial-gradient(circle at 50% 0,#FFF6EE,#F2C9B3);border-bottom-color:rgba(197,154,98,.7)}
+[data-theme="blossom"] .ev h3{font-style:italic}
+[data-theme="blossom"] .ev .t{color:#A2402B}
+[data-theme="blossom"] .dots button::after{background:rgba(122,46,29,.25)}
+[data-theme="blossom"] .dots button.on::after{background:var(--burg)}
+
+/* ── moments ── */
+[data-theme="blossom"] .arch-card{border-color:var(--gold);box-shadow:0 14px 28px rgba(90,31,18,.2)}
+[data-theme="blossom"] .arch-card.art{background:linear-gradient(180deg,#FFF6EE,#F2C9B3)}
+
+/* ── venues / baraat ── */
+[data-theme="blossom"] .venue{background:var(--ivory);border-color:var(--gold);outline-color:rgba(197,154,98,.45)}
+[data-theme="blossom"] .venue h3{font-style:italic}
+[data-theme="blossom"] .times div{background:var(--ivory)}
+[data-theme="blossom"] .times span{color:#A2402B}
+
+/* ── contact / footer ── */
+[data-theme="blossom"] .cl1{font-style:italic}
+[data-theme="blossom"] .foot{color:var(--gold-d)}
+[data-theme="blossom"] .music{background:var(--ivory);color:var(--burg)}
+
+/* illustrated art: maroon → warm brown, leaves → olive */
+[data-theme="blossom"] #gMaroon stop:nth-child(1){stop-color:#8E3B26}
+[data-theme="blossom"] #gMaroon stop:nth-child(2){stop-color:#5A1F12}
+[data-theme="blossom"] #gLeaf stop:nth-child(1){stop-color:#A9B285}
+[data-theme="blossom"] #gLeaf stop:nth-child(2){stop-color:#7E8A5C}
+[data-theme="blossom"] #gRose stop:nth-child(1){stop-color:#F6D0C2}
+[data-theme="blossom"] #gRose stop:nth-child(2){stop-color:#E7A596}
+[data-theme="blossom"] #gRose stop:nth-child(3){stop-color:#C97C6C}
+
+/* ── reference-style card text ── */
+[data-theme="blossom"] .bl-hero .arch-in{padding:70px 14px 182px;gap:0}
+[data-theme="blossom"] .bl-hero .arch-in>p,[data-theme="blossom"] .bl-fam{position:relative;z-index:1}
+[data-theme="blossom"] .bl-hero .hi{color:#6E2817;font-style:italic;font-weight:600}
+[data-theme="blossom"] .bl-quote{font-size:15px;line-height:1.7}
+[data-theme="blossom"] .bl-ref{align-self:flex-end;font-size:12.5px;margin:2px 4px 18px 0;font-weight:500!important}
+[data-theme="blossom"] .bl-fam{display:flex;flex-direction:column;align-items:center;margin-bottom:18px}
+[data-theme="blossom"] .bl-name{font-size:15px;font-weight:700!important;line-height:1.55}
+[data-theme="blossom"] .bl-addr{font-size:12.5px;line-height:1.55;font-weight:500!important}
+[data-theme="blossom"] .bl-req{font-size:14.5px;line-height:1.75}
+[data-theme="blossom"] .bl-req b{font-weight:700}
+[data-theme="blossom"] .bl-hero .couple{width:128px;bottom:18px}
+[data-theme="blossom"] .bl-hero .lily-c{width:clamp(92px,30vw,124px);bottom:-8px}
+[data-theme="blossom"] .bl-hero .bow{width:116px;top:2px}
+[data-theme="blossom"] .bl-hero .arch{grid-template-columns:clamp(100px,30vw,150px) 1fr;max-width:480px}
+[data-theme="blossom"] .bl-hero .arch-in{padding-inline:10px}
+[data-theme="blossom"] .bl-quote{font-size:13.5px}
+[data-theme="blossom"] .bl-name{font-size:14px}
+[data-theme="blossom"] .bl-addr{font-size:12px}
+[data-theme="blossom"] .bl-req{font-size:13.5px}
+[data-theme="blossom"] .bl-hero .lily-c{width:clamp(80px,24vw,120px)}
+[data-theme="blossom"] .bl-hero .couple{width:112px}
+/* the reference card has no falling petals */
+[data-theme="blossom"] .petals{display:none}

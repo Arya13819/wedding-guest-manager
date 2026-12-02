@@ -1,0 +1,112 @@
+/* ─────────────────────────────────────────────────────────────
+   NEW LOOK — "Emerald & Gold" (royal Rajasthani night)
+   Loaded after styles.css, applies when <html data-theme="emerald">.
+   Old look: open the page with ?theme=classic
+   ───────────────────────────────────────────────────────────── */
+html[data-theme="emerald"]{
+  --blush:#EFF1E6; --ivory:#FBF8EE; --burg:#0F3B32; --ink:#1B4A40;
+  --gold:#C9A45C; --gold-d:#8C6B2C; --rose:#5E8F7F;
+  --em-deep:#082A23; --em-mid:#0F3B32; --em-lite:#1C5A4C; --sindoor:#B23A48;
+}
+[data-theme="emerald"] body{background:var(--em-deep);color:var(--burg)}
+[data-theme="emerald"] .bg{background:
+  radial-gradient(70% 45% at 15% 0%,#fffdf5 0,transparent 70%),
+  radial-gradient(60% 40% at 100% 100%,#D6E4D3 0,transparent 70%),
+  linear-gradient(180deg,#F6F5EA,#EFF1E6 55%,#F7F2E3)}
+[data-theme="emerald"] .page{background:linear-gradient(180deg,rgba(251,248,238,.7),rgba(251,248,238,.35));box-shadow:0 0 80px rgba(8,42,35,.18)}
+@media(min-width:560px){[data-theme="emerald"] .page{border-inline:1px solid rgba(201,164,92,.5)}}
+
+/* soft jaali (lattice) texture over the page */
+[data-theme="emerald"] .page::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background-image:radial-gradient(circle at 50% 50%,rgba(201,164,92,.22) 0 1px,transparent 1.5px);background-size:26px 26px}
+
+/* ── gate / book ── */
+[data-theme="emerald"] .gate{background:radial-gradient(circle at 50% 42%,#1C5A4C 0,#0F3B32 48%,#061E19 100%)}
+[data-theme="emerald"] .gate::before{content:"";position:absolute;inset:0;opacity:.35;
+  background-image:radial-gradient(circle,rgba(201,164,92,.5) 0 1px,transparent 1.6px);background-size:30px 30px}
+[data-theme="emerald"] .hint{color:#F0DDA8}
+[data-theme="emerald"] .skip{z-index:5;background:rgba(8,42,35,.7);color:#F0DDA8;border-color:rgba(201,164,92,.7)}
+[data-theme="emerald"] .cover{background:linear-gradient(135deg,#F7F0DD 0,#EDE2C4 60%,#E2D4AE 100%);box-shadow:inset 0 0 0 1px rgba(201,164,92,.5),inset 10px 0 18px rgba(0,0,0,.12)}
+[data-theme="emerald"] .cover::before{background:repeating-linear-gradient(45deg,rgba(15,59,50,.03) 0 2px,transparent 2px 5px)}
+[data-theme="emerald"] .cover .gold{background:linear-gradient(135deg,#0F3B32,#1C5A4C);-webkit-background-clip:text;background-clip:text}
+[data-theme="emerald"] .cover .names,[data-theme="emerald"] .cover .date{background:linear-gradient(135deg,#7A5A1E,#A8822F 50%,#7A5A1E);-webkit-background-clip:text;background-clip:text}
+[data-theme="emerald"] .book-inner{background:linear-gradient(135deg,#FBF8EE,#E8EEDC)}
+[data-theme="emerald"] .book{filter:drop-shadow(18px 24px 26px rgba(0,0,0,.5))}
+
+/* ── hero: dark emerald arch, ivory type ── */
+[data-theme="emerald"] .hero{background:radial-gradient(80% 60% at 50% 30%,#1C5A4C 0,#0F3B32 55%,#082A23 100%);padding-bottom:90px;border-radius:0 0 50% 50%/0 0 36px 36px;margin-bottom:6px}
+[data-theme="emerald"] .hero .corner{opacity:.55}
+[data-theme="emerald"] .arch{background:linear-gradient(180deg,rgba(251,248,238,.07),rgba(251,248,238,.02));border-color:rgba(201,164,92,.9);box-shadow:0 0 0 6px rgba(201,164,92,.1),0 24px 60px rgba(0,0,0,.35)}
+[data-theme="emerald"] .arch-in{border-color:rgba(201,164,92,.45)}
+[data-theme="emerald"] .hero .gold-t{color:#E6CB8A}
+[data-theme="emerald"] .hero .sub{color:#BBD3C7}
+[data-theme="emerald"] .hero .names .big{color:#FBF3DC;text-shadow:0 2px 18px rgba(201,164,92,.35)}
+[data-theme="emerald"] .hero .names .sang{color:#E6CB8A}
+[data-theme="emerald"] .hero .eng{color:#E6CB8A}
+[data-theme="emerald"] .hero .date{color:#FBF3DC}
+[data-theme="emerald"] .hero .msg{color:#CFE0D6}
+[data-theme="emerald"] .scrollcue{border-color:#E6CB8A}[data-theme="emerald"] .scrollcue span{background:#E6CB8A}
+
+/* ── headings & shared bits ── */
+[data-theme="emerald"] .eyebrow{color:var(--gold-d)}
+[data-theme="emerald"] .sec-title{color:var(--em-mid);position:relative;padding-bottom:14px}
+[data-theme="emerald"] .sec-title::after{content:"";display:block;width:46px;height:2px;margin:6px auto 0;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+[data-theme="emerald"] .btn{background:linear-gradient(135deg,#1C5A4C,#0B2F28);border-color:#0B2F28;box-shadow:0 8px 18px rgba(8,42,35,.28)}
+[data-theme="emerald"] .btn.ghost{background:transparent;color:var(--em-mid);border-color:var(--gold)}
+[data-theme="emerald"] .btn.phone{background:var(--ivory);color:var(--em-mid)}
+[data-theme="emerald"] :focus-visible{outline-color:var(--em-mid)}
+
+/* ── date scroll ── */
+[data-theme="emerald"] .paper{background:linear-gradient(180deg,#FFFDF6,#EEF1E2)}
+[data-theme="emerald"] .paper .day{color:var(--em-mid)}
+[data-theme="emerald"] .knot{background:radial-gradient(circle at 35% 30%,#D4586A,#8E2433)}
+[data-theme="emerald"] .fringe{background:repeating-linear-gradient(90deg,#1C5A4C 0 2px,#C9A45C 2px 3px)}
+[data-theme="emerald"] .cell{background:var(--em-mid);border-color:rgba(201,164,92,.8)}
+[data-theme="emerald"] .cell b{color:#FBF3DC}
+[data-theme="emerald"] .cell span{color:#E6CB8A}
+[data-theme="emerald"] .note{color:#3d6a5e}
+[data-theme="emerald"] .celebrate{background:var(--ivory)}
+
+/* ── events: photo-card feel with emerald header ── */
+[data-theme="emerald"] .ev{background:var(--ivory);border-color:rgba(201,164,92,.7);box-shadow:0 18px 34px rgba(8,42,35,.18)}
+[data-theme="emerald"] .ev-top{background:radial-gradient(circle at 50% 0,#2A7060,#0F3B32);border-bottom:2px solid var(--gold)}
+[data-theme="emerald"] .ev h3{color:var(--em-mid)}
+[data-theme="emerald"] .ev .t{color:var(--sindoor)}
+[data-theme="emerald"] .nav{background:var(--ivory)}
+[data-theme="emerald"] .dots button::after{background:rgba(15,59,50,.25)}
+[data-theme="emerald"] .dots button.on::after{background:var(--em-mid)}
+
+/* ── family ── */
+[data-theme="emerald"] .pname{color:var(--em-mid)}
+[data-theme="emerald"] .mangal{color:var(--sindoor)}
+[data-theme="emerald"] .ext{border-top-color:rgba(201,164,92,.7)}
+
+/* ── moments ── */
+[data-theme="emerald"] .arch-card{border-color:var(--gold);background:var(--ivory);box-shadow:0 18px 34px rgba(8,42,35,.28)}
+[data-theme="emerald"] .arch-card.art{background:linear-gradient(180deg,#2A7060,#0F3B32)}
+[data-theme="emerald"] .arch-card.art span{color:#F0DDA8}
+
+/* ── venues / baraat ── */
+[data-theme="emerald"] .venue{background:linear-gradient(180deg,#0F3B32,#0B2F28);border-color:var(--gold);outline-color:rgba(201,164,92,.5);color:#EAF1EA;box-shadow:0 16px 34px rgba(8,42,35,.3)}
+[data-theme="emerald"] .venue h3{color:#FBF3DC}
+[data-theme="emerald"] .venue .eyebrow{color:#E6CB8A}
+[data-theme="emerald"] .venue .when{color:#F0DDA8}
+[data-theme="emerald"] .venue .btn{background:linear-gradient(135deg,#E3C791,#C9A45C);color:#082A23;border-color:#C9A45C;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+[data-theme="emerald"] .times div{background:var(--ivory);border-color:var(--gold)}
+[data-theme="emerald"] .times span{color:var(--sindoor)}
+
+/* ── contact / footer ── */
+[data-theme="emerald"] .cl2{color:var(--gold-d)}
+[data-theme="emerald"] .foot{color:var(--gold-d)}
+[data-theme="emerald"] .music{background:var(--em-mid);color:#F0DDA8;border-color:var(--gold)}
+
+/* ── recolour the illustrated art (SVG gradients) from pink → emerald/gold/sindoor ── */
+[data-theme="emerald"] #gRose stop:nth-child(1){stop-color:#F3D9A4}
+[data-theme="emerald"] #gRose stop:nth-child(2){stop-color:#E0A35A}
+[data-theme="emerald"] #gRose stop:nth-child(3){stop-color:#C26A3A}
+[data-theme="emerald"] #gRoseDeep stop:nth-child(1){stop-color:#8E2433}
+[data-theme="emerald"] #gRoseDeep stop:nth-child(2){stop-color:#C4485A}
+[data-theme="emerald"] #gMaroon stop:nth-child(1){stop-color:#1C5A4C}
+[data-theme="emerald"] #gMaroon stop:nth-child(2){stop-color:#0B2F28}
+[data-theme="emerald"] #gLeaf stop:nth-child(1){stop-color:#7FB59F}
+[data-theme="emerald"] #gLeaf stop:nth-child(2){stop-color:#3F8A72}
