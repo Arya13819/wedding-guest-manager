@@ -124,3 +124,12 @@ html[data-theme="blossom"]{
 [data-theme="blossom"] .petals{display:none}
 [data-theme="blossom"] .ev-top{height:156px}
 [data-theme="blossom"] .ev-top .event-art{width:164px;height:124px}
+
+/* main card: names + parents only */
+[data-theme="blossom"] .bl-hero .arch-in{justify-content:center}
+[data-theme="blossom"] .bl-quote{font-size:16px}
+[data-theme="blossom"] .bl-ref{font-size:14px}
+[data-theme="blossom"] .bl-lab{font-size:14px;color:var(--gold-d)!important;letter-spacing:.06em;line-height:1.3}
+[data-theme="blossom"] .bl-person{font-size:40px;font-weight:700!important;line-height:1.15}
+[data-theme="blossom"] .bl-fam .bl-addr{font-size:15px;line-height:1.45;max-width:250px}
+[data-theme="blossom"] .bl-sang{font-size:22px;margin:-4px 0 12px;color:var(--gold-d)!important}

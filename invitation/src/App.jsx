@@ -23,12 +23,12 @@ function Reveal({ children, className = '', as: Tag = 'div', delay = 0 }) {
 /* ───────── opening book ───────── */
 function Book({ phase, onOpen, onSkip }) {
   return (
-    <div className={`gate ${phase}`} role="dialog" aria-label="निमंत्रण पुस्तक">
+    <div className={`gate ${phase}`} role="dialog" aria-label="Nimantran">
       <FloralCorner className="c tl" /><FloralCorner className="c br" />
       <div className="book-wrap">
-        <button className="book" onClick={onOpen} aria-label="निमंत्रण खोलें">
+        <button className="book" onClick={onOpen} aria-label="Nimantran kholein">
           <span className="book-inner">
-            <span className="inner-page"><Ganesh size={46} /><span className="hi">॥ श्री गणेशाय नमः ॥</span><span className="hi small">सपरिवार सादर आमंत्रण</span></span>
+            <span className="inner-page"><Ganesh size={46} /><span className="hi">॥ Shri Ganeshay Namah ॥</span><span className="hi small">Saparivaar Saadar Aamantran</span></span>
           </span>
           <span className="cover">
             <span className="frame f1" /><span className="frame f2" />
@@ -36,43 +36,42 @@ function Book({ phase, onOpen, onSkip }) {
             <i className="orn o1" /><i className="orn o2" /><i className="orn o3" /><i className="orn o4" />
             <span className="cover-body">
               <Ganesh size={54} />
-              <span className="hi gold big">शुभ विवाह</span>
+              <span className="hi gold big">Shubh Vivah</span>
               <span className="rule" />
               <span className="en gold names">SANJU &amp; GUDDU</span>
               <span className="en gold date">11 DECEMBER 2026</span>
             </span>
           </span>
         </button>
-        <p className="hint hi">निमंत्रण खोलने के लिए स्पर्श करें</p>
+        <p className="hint hi">Nimantran kholne ke liye touch karein</p>
       </div>
-      <button className="skip" onClick={onSkip}>Skip · छोड़ें</button>
+      <button className="skip" onClick={onSkip}>Skip</button>
     </div>
   );
 }
 
 /* ───────── hero ───────── */
-/* Reference-style card (blossom theme): quote → two families with addresses → request line → couple */
+/* Reference-style card (blossom theme): Ganesh vandana → groom & parents → bride & parents → couple */
 function BlossomCard() {
   return (
-    <section className="hero bl-hero" aria-label="स्वागत">
+    <section className="hero bl-hero" aria-label="Swagat">
       <div className="arch">
         <div className="strip" aria-hidden="true"><LilyStrip /></div>
         <div className="arch-in">
           <Bow /><LilyCorner className="l" /><LilyCorner className="r" /><CoupleHeart />
-          <p className="hi bl-quote rise" style={{ '--d': '.1s' }}>वक्रतुण्ड महाकाय सूर्यकोटि समप्रभ।<br />निर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा॥</p>
-          <p className="hi bl-ref rise" style={{ '--d': '.2s' }}>श्री गणेश वंदना</p>
+          <p className="hi bl-quote rise" style={{ '--d': '.1s' }}>Vakratunda Mahakaya Suryakoti Samaprabha,<br />Nirvighnam Kuru Me Deva Sarvakaryeshu Sarvada.</p>
+          <p className="hi bl-ref rise" style={{ '--d': '.2s' }}>Shri Ganesh Vandana</p>
           <div className="bl-fam rise" style={{ '--d': '.4s' }}>
-            <p className="hi bl-name">श्रीमती ममता देवी एवं श्री भानुप्रकाश जी राजोरिया</p>
-            {C.baraat.residence.map((l, i) => <p key={i} className="hi bl-addr">{l}</p>)}
+            <p className="hi bl-lab">{C.groom.label}</p>
+            <p className="hi bl-person">{C.groom.name}</p>
+            <p className="hi bl-addr">{C.groom.parents}</p>
           </div>
-          <div className="bl-fam rise" style={{ '--d': '.6s' }}>
-            <p className="hi bl-name">श्रीमती सुशीला देवी एवं श्री रत्तीराम जी कुमावत</p>
-            <p className="hi bl-addr">निवासी — मनोहरपुर</p>
+          <p className="hi bl-sang rise" style={{ '--d': '.55s' }}>sang</p>
+          <div className="bl-fam rise" style={{ '--d': '.7s' }}>
+            <p className="hi bl-lab">{C.bride.label}</p>
+            <p className="hi bl-person">{C.bride.name}</p>
+            <p className="hi bl-addr">{C.bride.parents}</p>
           </div>
-          <p className="hi bl-req rise" style={{ '--d': '.8s' }}>
-            आपको सपरिवार सादर आमंत्रित करते हैं, हमारे सुपुत्र <b>आयु. {C.groomHi}</b> एवं सुपुत्री <b>आयु. {C.brideHi}</b> के
-            शुभ विवाह के मंगल अवसर पर — <b>{C.weddingDateHi}</b>
-          </p>
         </div>
       </div>
       <div className="scrollcue" aria-hidden="true"><span /></div>
@@ -83,24 +82,24 @@ function BlossomCard() {
 function Hero() {
   if (document.documentElement.dataset.theme === 'blossom') return <BlossomCard />;
   return (
-    <section className="hero" aria-label="स्वागत">
+    <section className="hero" aria-label="Swagat">
       <FloralCorner className="c tl" /><FloralCorner className="c tr" />
       <div className="arch">
         <div className="arch-in">
           <Ganesh size={44} />
-          <p className="hi tiny gold-t rise" style={{ '--d': '.1s' }}>॥ श्री गणेशाय नमः ॥</p>
-          <p className="hi sub rise" style={{ '--d': '.3s' }}>सपरिवार सादर आमंत्रण</p>
+          <p className="hi tiny gold-t rise" style={{ '--d': '.1s' }}>॥ Shri Ganeshay Namah ॥</p>
+          <p className="hi sub rise" style={{ '--d': '.3s' }}>Saparivaar Saadar Aamantran</p>
           <h1 className="names">
             <span className="hi big rise" style={{ '--d': '.5s' }}>{C.groomHi}</span>
-            <span className="hi sang rise" style={{ '--d': '.8s' }}>संग</span>
+            <span className="hi sang rise" style={{ '--d': '.8s' }}>sang</span>
             <span className="hi big rise" style={{ '--d': '1.1s' }}>{C.brideHi}</span>
           </h1>
           <p className="en eng rise" style={{ '--d': '1.4s' }}>Sanju &amp; Guddu (Komal)</p>
           <Divider className="rise" />
           <p className="hi date rise" style={{ '--d': '1.6s' }}>{C.weddingDateHi}</p>
           <p className="hi msg rise" style={{ '--d': '1.8s' }}>
-            मंगल परिणय की मधुर बेला पर आपको सादर आमंत्रित करते हैं।<br />
-            कृपया पधारकर वर-वधू को आशीर्वाद प्रदान कर अनुगृहीत करें।
+            Mangal parinay ki madhur bela par aapko saadar aamantrit karte hain.<br />
+            Kripya padharkar var-vadhu ko aashirwad pradaan kar anugrahit karein.
           </p>
         </div>
       </div>
@@ -109,7 +108,7 @@ function Hero() {
   );
 }
 
-/* ───────── countdown + calendar ───────── */
+/* ───────── countdown ───────── */
 function useCountdown() {
   const target = new Date(C.countdownTarget).getTime();
   const [now, setNow] = useState(Date.now());
@@ -120,36 +119,24 @@ function useCountdown() {
   return { d: Math.floor(s / 86400), h: Math.floor(s % 86400 / 3600), m: Math.floor(s % 3600 / 60), s: s % 60 };
 }
 
-function addToCalendar() {
-  const desc = 'संजू संग गुड्डू (कोमल) का शुभ विवाह।\\nपाणिग्रहण संस्कार रात्रि में शुभ मुहूर्त (शुभलग्न) के अनुसार होगा।\\nThe wedding ceremony is at night, according to the auspicious muhurat.\\nनिकासी सायं 3:15 बजे · विवाह स्थल: रमा मैरिज गार्डन, मनोहरपुर';
-  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Sanju Guddu Invitation//HI', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
-    `UID:sanju-guddu-${C.calendar.start}@invitation`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').split('.')[0]}Z`,
-    `DTSTART;VALUE=DATE:${C.calendar.start}`, `DTEND;VALUE=DATE:${C.calendar.endExclusive}`,
-    'SUMMARY:शुभ विवाह — संजू संग गुड्डू (कोमल)', `LOCATION:${C.venues.wedding.name}`, `DESCRIPTION:${desc}`,
-    'BEGIN:VALARM', 'TRIGGER:-P1D', 'ACTION:DISPLAY', 'DESCRIPTION:Wedding tomorrow', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
-  const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
-  const a = Object.assign(document.createElement('a'), { href: url, download: 'sanju-guddu-wedding.ics' });
-  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
-}
-
 /* ───────── save-the-date card ───────── */
 function SaveDate() {
   return (
     <div className="scroll-wrap">
-      <Reveal><p className="eyebrow en">SAVE THE DATE</p><h2 className="hi sec-title">शुभ तिथि</h2></Reveal>
+      <Reveal><p className="eyebrow en">SAVE THE DATE</p><h2 className="hi sec-title">Shubh Tithi</h2></Reveal>
       <Reveal className="sd-card">
         <MandalaLine className="bg-mandala tl" /><MandalaLine className="bg-mandala br" />
         <LilyLine className="bg-lily tr" /><LilyLine className="bg-lily bl" />
         <Ganesh size={40} />
         <div className="sd-row">
-          <div className="sd-side"><span className="hi">शुक्रवार</span><small className="en">FRIDAY</small></div>
+          <div className="sd-side"><span className="hi">Shukravaar</span><small className="en">FRIDAY</small></div>
           <div className="sd-day"><b className="en">11</b></div>
-          <div className="sd-side"><span className="hi">दिसम्बर</span><small className="en">DEC 2026</small></div>
+          <div className="sd-side"><span className="hi">December</span><small className="en">2026</small></div>
         </div>
         <Divider />
-        <p className="hi sd-what">पाणिग्रहण संस्कार · रात्रि शुभलग्नानुसार</p>
-        <p className="hi sd-venue">रमा मैरिज गार्डन, मनोहरपुर</p>
-        <a className="btn ghost sd-btn" href={mapsUrl(C.venues.wedding.mapQuery)} target="_blank" rel="noopener noreferrer">रास्ता देखें · Directions</a>
+        <p className="hi sd-what">Panigrahan Sanskar · Raat, shubh lagn anusaar</p>
+        <p className="hi sd-venue">Rama Marriage Garden, Manoharpur</p>
+        <a className="btn ghost sd-btn" href={mapsUrl(C.venues.wedding.mapQuery)} target="_blank" rel="noopener noreferrer">Rasta Dekhein · Directions</a>
       </Reveal>
       <Countdown />
     </div>
@@ -160,18 +147,17 @@ function Countdown() {
   const t = useCountdown();
   return (
     <div className="count">
-      <p className="hi small">विवाह दिवस (11 दिसम्बर 2026) में शेष समय</p>
+      <p className="hi small">Vivah divas (11 December 2026) mein shesh samay</p>
       {t ? (
-        <div className="cells" role="timer" aria-label={`${t.d} दिन ${t.h} घंटे ${t.m} मिनट ${t.s} सेकंड शेष`}>
-          {[['दिन', 'DAYS', t.d], ['घंटे', 'HRS', t.h], ['मिनट', 'MIN', t.m], ['सेकंड', 'SEC', t.s]].map(([hi, en, v]) => (
+        <div className="cells" role="timer" aria-label={`${t.d} din ${t.h} ghante ${t.m} minute ${t.s} second shesh`}>
+          {[['Din', 'DAYS', t.d], ['Ghante', 'HRS', t.h], ['Minute', 'MIN', t.m], ['Second', 'SEC', t.s]].map(([hi, en, v]) => (
             <div key={en} className="cell"><b className="en">{pad(v)}</b><span className="hi">{hi}</span></div>
           ))}
         </div>
       ) : (
-        <p className="hi celebrate">शुभ विवाह की हार्दिक शुभकामनाएँ — आज का दिन मंगलमय हो!</p>
+        <p className="hi celebrate">Shubh vivah ki haardik shubhkaamnayein — aaj ka din mangalmay ho!</p>
       )}
-      <p className="note hi">समय की गणना विवाह-तिथि के प्रारम्भ (भारतीय समय) से है; पाणिग्रहण संस्कार रात्रि शुभलग्नानुसार होगा।</p>
-      <button className="btn ghost" onClick={addToCalendar}>कैलेंडर में जोड़ें · Add to Calendar</button>
+      <p className="note hi">Samay ki ganana vivah-tithi ke praarambh (Bharatiya samay) se hai; Panigrahan Sanskar raat mein shubh lagn anusaar hoga.</p>
     </div>
   );
 }
@@ -188,12 +174,12 @@ function Events() {
   const go = (dir) => { const el = ref.current; const card = el.children[0]; el.scrollBy({ left: dir * (card.offsetWidth + 16), behavior: 'smooth' }); };
   const goTo = (i) => { const el = ref.current; const card = el.children[0]; el.scrollTo({ left: i * (card.offsetWidth + 16), behavior: 'smooth' }); };
   return (
-    <section className="events" aria-label="वैवाहिक कार्यक्रम">
+    <section className="events" aria-label="Vaivahik Karyakram">
       <Reveal><p className="eyebrow en">Swipe through the celebrations</p>
-        <h2 className="hi sec-title">वैवाहिक कार्यक्रम</h2></Reveal>
+        <h2 className="hi sec-title">Vaivahik Karyakram</h2></Reveal>
       <div className="car-wrap">
-        <button className="nav prev" onClick={() => go(-1)} aria-label="पिछला कार्यक्रम" disabled={idx === 0}>‹</button>
-        <div className="car" ref={ref} onScroll={onScroll} tabIndex={0} role="region" aria-label="कार्यक्रम कार्ड, बाएँ-दाएँ स्वाइप करें">
+        <button className="nav prev" onClick={() => go(-1)} aria-label="Pichhla karyakram" disabled={idx === 0}>‹</button>
+        <div className="car" ref={ref} onScroll={onScroll} tabIndex={0} role="region" aria-label="Karyakram cards, left-right swipe karein">
           {C.events.map((e, i) => (
             <article className="ev" key={e.id} aria-label={`${i + 1} / ${C.events.length}`}>
               <div className="ev-top"><MandalaLine className="bg-mandala" /><LilyLine className="bg-lily l" /><LilyLine className="bg-lily r" /><EventArt type={e.art} /></div>
@@ -208,9 +194,9 @@ function Events() {
             </article>
           ))}
         </div>
-        <button className="nav next" onClick={() => go(1)} aria-label="अगला कार्यक्रम" disabled={idx === C.events.length - 1}>›</button>
+        <button className="nav next" onClick={() => go(1)} aria-label="Agla karyakram" disabled={idx === C.events.length - 1}>›</button>
       </div>
-      <div className="dots" role="tablist" aria-label="कार्यक्रम">
+      <div className="dots" role="tablist" aria-label="Karyakram">
         {C.events.map((e, i) => <button key={e.id} role="tab" aria-selected={i === idx} aria-label={e.name} className={i === idx ? 'on' : ''} onClick={() => goTo(i)} />)}
       </div>
     </section>
@@ -221,20 +207,20 @@ function Events() {
 function Moments() {
   const photos = C.photos;
   return (
-    <section className="moments" aria-label="शुभ विवाह">
-      <Reveal><p className="eyebrow en">Moments</p><h2 className="hi sec-title">शुभ विवाह</h2></Reveal>
+    <section className="moments" aria-label="Shubh Vivah">
+      <Reveal><p className="eyebrow en">Moments</p><h2 className="hi sec-title">Shubh Vivah</h2></Reveal>
       <Reveal className="arches">
         {photos.length >= 2 ? (
           <>
-            <div className="arch-card a1"><img src={photos[0]} alt="संजू और गुड्डू" loading="lazy" /></div>
-            <div className="arch-card a2"><img src={photos[1]} alt="संजू और गुड्डू" loading="lazy" /></div>
+            <div className="arch-card a1"><img src={photos[0]} alt="Sanju aur Guddu" loading="lazy" /></div>
+            <div className="arch-card a2"><img src={photos[1]} alt="Sanju aur Guddu" loading="lazy" /></div>
           </>
         ) : (
           <>
             <div className="arch-card a1 art"><ArchFrame /><LilyCorner className="l" /><LilyCorner className="r" />
-              <EventArt type="fire" /><span className="hi">मंगल परिणय</span><small className="hi">पाणिग्रहण संस्कार</small></div>
+              <EventArt type="fire" /><span className="hi">Mangal Parinay</span><small className="hi">Panigrahan Sanskar</small></div>
             <div className="arch-card a2 art"><ArchFrame /><LilyCorner className="l" /><LilyCorner className="r" />
-              <EventArt type="rings" /><span className="hi">शुभ विवाह</span><small className="hi">11 दिसम्बर 2026</small></div>
+              <EventArt type="rings" /><span className="hi">Shubh Vivah</span><small className="hi">11 December 2026</small></div>
           </>
         )}
       </Reveal>
@@ -252,25 +238,25 @@ function Venue({ v }) {
       <h3 className="hi">{v.name}</h3>
       {v.lines.map((l, i) => <p key={i} className="hi small">{l}</p>)}
       <p className="hi when">{v.when}</p>
-      <a className="btn" href={mapsUrl(v.mapQuery)} target="_blank" rel="noopener noreferrer">रास्ता देखें · Get Directions</a>
+      <a className="btn" href={mapsUrl(v.mapQuery)} target="_blank" rel="noopener noreferrer">Rasta Dekhein · Get Directions</a>
     </Reveal>
   );
 }
 function Venues() {
   return (
-    <section className="venues" aria-label="स्थान">
-      <Reveal><p className="eyebrow en">Location</p><h2 className="hi sec-title">कैसे पहुँचें</h2></Reveal>
-      <Venue v={{ ...C.venues.wedding, title: 'विवाह · Wedding' }} />
-      <Venue v={{ ...C.venues.reception, title: 'आशीर्वाद समारोह · Reception' }} />
+    <section className="venues" aria-label="Sthaan">
+      <Reveal><p className="eyebrow en">Location</p><h2 className="hi sec-title">Kaise Pahunchein</h2></Reveal>
+      <Venue v={{ ...C.venues.wedding, title: 'Vivah · Wedding' }} />
+      <Venue v={{ ...C.venues.reception, title: 'Aashirwad Samaroh · Reception' }} />
       <Reveal className="baraat">
         <Divider />
-        <h3 className="hi">बारात प्रस्थान</h3>
+        <h3 className="hi">Baraat Prasthaan</h3>
         <p className="hi note-b">{C.baraat.note}</p>
         <div className="times">
-          <div><b className="hi">निकासी</b><span className="en">3:15 PM</span></div>
-          <div><b className="hi">बस प्रस्थान</b><span className="en">4:30 PM</span></div>
+          <div><b className="hi">Nikasi</b><span className="en">3:15 PM</span></div>
+          <div><b className="hi">Bus Prasthaan</b><span className="en">4:30 PM</span></div>
         </div>
-        <p className="hi small lab">निवास स्थान</p>
+        <p className="hi small lab">Niwas Sthaan</p>
         {C.baraat.residence.map((l, i) => <p key={i} className="hi small">{l}</p>)}
       </Reveal>
     </section>
@@ -282,23 +268,23 @@ function Contact() {
   const [copied, setCopied] = useState(false);
   const url = typeof location !== 'undefined' ? location.href.split('#')[0] : '';
   const preview = /^(localhost|127\.|192\.168\.|10\.|0\.0\.0\.0)/.test(location.hostname) || location.protocol === 'file:' || /claudeusercontent|\.local$/.test(location.hostname);
-  const msg = `संजू संग गुड्डू (कोमल) के शुभ विवाह का निमंत्रण — 11 दिसम्बर 2026\n${url}`;
+  const msg = `Sanju sang Guddu (Komal) ke shubh vivah ka nimantran — 11 December 2026\n${url}`;
   const copy = async () => {
     try { await navigator.clipboard.writeText(url); }
     catch { const t = document.createElement('textarea'); t.value = url; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
     setCopied(true); setTimeout(() => setCopied(false), 2200);
   };
   return (
-    <section className="contact" aria-label="संपर्क">
-      <Reveal><p className="eyebrow en">Contact</p><h2 className="hi sec-title">संपर्क</h2>
+    <section className="contact" aria-label="Sampark">
+      <Reveal><p className="eyebrow en">Contact</p><h2 className="hi sec-title">Sampark</h2>
         <p className="hi pname2">{C.contact.name}</p></Reveal>
       <Reveal className="phones">
         {C.contact.phones.map(p => <a key={p} className="btn phone" href={`tel:+91${p}`}><span aria-hidden="true">✆</span> <span className="en">{p}</span></a>)}
       </Reveal>
       <Reveal className="share">
-        <a className="btn wa" href={`https://wa.me/?text=${encodeURIComponent(msg)}`} target="_blank" rel="noopener noreferrer">WhatsApp पर साझा करें</a>
-        <button className="btn ghost" onClick={copy}>{copied ? 'लिंक कॉपी हो गया ✓' : 'लिंक कॉपी करें · Copy link'}</button>
-        {preview && <p className="note hi">यह अभी प्रीव्यू पते पर चल रहा है; साझा करने से पहले इसे वेबसाइट पर प्रकाशित करें ताकि लिंक सबके लिए खुले।</p>}
+        <a className="btn wa" href={`https://wa.me/?text=${encodeURIComponent(msg)}`} target="_blank" rel="noopener noreferrer">WhatsApp par share karein</a>
+        <button className="btn ghost" onClick={copy}>{copied ? 'Link copy ho gaya ✓' : 'Link copy karein · Copy link'}</button>
+        {preview && <p className="note hi">Yeh abhi preview address par chal raha hai; share karne se pehle ise website par publish karein taaki link sabke liye khule.</p>}
       </Reveal>
       <Reveal className="closing"><Divider />
         <p className="hi cl1">{C.closing[0]}</p><p className="hi cl2">{C.closing[1]}</p></Reveal>
@@ -310,7 +296,7 @@ function Contact() {
 function Music({ audioRef, playing, setPlaying }) {
   if (!C.audioSrc) return null;
   return (
-    <button className="music" aria-label={playing ? 'संगीत बंद करें' : 'संगीत चलाएँ'} aria-pressed={playing}
+    <button className="music" aria-label={playing ? 'Music band karein' : 'Music chalayein'} aria-pressed={playing}
       onClick={() => { const a = audioRef.current; if (a.paused) { a.play(); setPlaying(true); } else { a.pause(); setPlaying(false); } }}>
       {playing ? '♪' : '♪̸'}
     </button>
@@ -346,7 +332,7 @@ export default function App() {
           <Moments />
           <Venues />
           <Contact />
-          <footer className="foot hi">॥ शुभ विवाह ॥</footer>
+          <footer className="foot hi">॥ Shubh Vivah ॥</footer>
         </main>
       )}
       <Music audioRef={audioRef} playing={playing} setPlaying={setPlaying} />

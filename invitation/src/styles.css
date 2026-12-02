@@ -258,3 +258,15 @@ body{font-variant-numeric:lining-nums;font-feature-settings:"lnum" 1}
 .venue .bg-mandala{opacity:.36}
 .venue .bg-lily{opacity:.45}
 .sd-card+.count{margin-top:30px}
+
+/* Hinglish text: use the Latin serif first, a bit heavier & larger (Cormorant runs small) */
+.hi{font-family:"Cormorant Garamond","Noto Serif Devanagari",Georgia,serif;font-weight:500}
+.btn,.skip{font-family:"Cormorant Garamond",Georgia,serif;font-size:17px;font-weight:600}
+.btn.phone{font-size:20px}
+.small{font-size:16px}
+.note{font-size:14px}
+.ev .d{font-size:16.5px}.ev .t{font-size:18.5px}.ev .pl{font-size:15px}.ev .pl2{font-size:14.5px}
+.cell span{font-size:13.5px}
+.note-b{font-size:16.5px}
+.venue .small{font-size:16px}
+.sd-what{font-size:15.5px}
