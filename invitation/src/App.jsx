@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { CONFIG as C } from './config.js';
 import { LilyStrip, LilyCorner, CoupleHeart, Bow } from './Blossom.jsx';
 import { ArchFrame, MandalaLine, LilyLine } from './Icons.jsx';
@@ -132,53 +132,25 @@ function addToCalendar() {
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
-/* ───────── pull-to-reveal scroll ───────── */
-const MAXH = 318;
-function DateScroll() {
-  const [p, setP] = useState(0);
-  const pRef = useRef(0);
-  const raf = useRef(0);
-  const drag = useRef(null);
-  const set = (v) => { pRef.current = v; setP(v); };
-  const animateTo = useCallback((to) => {
-    cancelAnimationFrame(raf.current);
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { set(to); return; }
-    const from = pRef.current, t0 = performance.now(), dur = 900 * Math.abs(to - from) + 150;
-    const ease = (t) => 1 - Math.pow(1 - t, 3);
-    const step = (t) => { const k = Math.min((t - t0) / dur, 1); set(from + (to - from) * ease(k)); if (k < 1) raf.current = requestAnimationFrame(step); };
-    raf.current = requestAnimationFrame(step);
-  }, []);
-  useEffect(() => () => cancelAnimationFrame(raf.current), []);
-  const down = (e) => { cancelAnimationFrame(raf.current); drag.current = { y: e.clientY, p0: pRef.current, moved: 0 }; e.currentTarget.setPointerCapture(e.pointerId); };
-  const move = (e) => { const d = drag.current; if (!d) return; const dy = e.clientY - d.y; d.moved = Math.max(d.moved, Math.abs(dy)); set(Math.min(1, Math.max(0, d.p0 + dy / MAXH))); };
-  const up = () => { const d = drag.current; drag.current = null; if (!d) return; if (d.moved < 6) animateTo(pRef.current > .5 ? 0 : 1); else animateTo(pRef.current > .3 ? 1 : 0); };
-  const key = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); animateTo(pRef.current > .5 ? 0 : 1); } if (e.key === 'ArrowDown') animateTo(1); if (e.key === 'ArrowUp') animateTo(0); };
-  const open = p > 0.98;
+/* ───────── save-the-date card ───────── */
+function SaveDate() {
   return (
     <div className="scroll-wrap">
-      <p className="eyebrow en">SAVE THE DATE</p>
-      <h2 className="hi sec-title">{open ? 'शुभ तिथि' : 'खींचकर देखें'}</h2>
-      <div className="scroll">
-        <div className="roller top" aria-hidden="true" />
-        <div className="paper" style={{ height: p * MAXH }} aria-hidden={!open}>
-          <div className="paper-in" style={{ height: MAXH, opacity: Math.min(1, p * 1.6) }}>
-            <Ganesh size={34} />
-            <p className="en eyebrow tiny-sp">SAVE THE DATE</p>
-            <p className="hi wk">शुक्रवार</p>
-            <p className="en day">11</p>
-            <p className="hi mon">दिसम्बर</p>
-            <p className="en yr">2026</p>
-            <Divider />
-            <p className="hi vn">रमा मैरिज गार्डन, मनोहरपुर</p>
-          </div>
+      <Reveal><p className="eyebrow en">SAVE THE DATE</p><h2 className="hi sec-title">शुभ तिथि</h2></Reveal>
+      <Reveal className="sd-card">
+        <MandalaLine className="bg-mandala tl" /><MandalaLine className="bg-mandala br" />
+        <LilyLine className="bg-lily tr" /><LilyLine className="bg-lily bl" />
+        <Ganesh size={40} />
+        <div className="sd-row">
+          <div className="sd-side"><span className="hi">शुक्रवार</span><small className="en">FRIDAY</small></div>
+          <div className="sd-day"><b className="en">11</b></div>
+          <div className="sd-side"><span className="hi">दिसम्बर</span><small className="en">DEC 2026</small></div>
         </div>
-        <div className="pull" role="button" tabIndex={0} aria-label={open ? 'स्क्रॉल बंद करें' : 'तिथि देखने के लिए खींचें या स्पर्श करें'}
-          aria-expanded={open} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={key}>
-          <div className="roller" />
-          <div className="tassel" style={{ opacity: p > 0.95 ? .85 : 1 }}><i className="cord" /><i className="knot" /><i className="fringe" /></div>
-          <span className="pull-lbl en">{open ? 'TAP TO ROLL UP' : 'PULL DOWN OR TAP'}</span>
-        </div>
-      </div>
+        <Divider />
+        <p className="hi sd-what">पाणिग्रहण संस्कार · रात्रि शुभलग्नानुसार</p>
+        <p className="hi sd-venue">रमा मैरिज गार्डन, मनोहरपुर</p>
+        <a className="btn ghost sd-btn" href={mapsUrl(C.venues.wedding.mapQuery)} target="_blank" rel="noopener noreferrer">रास्ता देखें · Directions</a>
+      </Reveal>
       <Countdown />
     </div>
   );
@@ -369,7 +341,7 @@ export default function App() {
       {phase === 'open' && (
         <main className="page" id="top">
           <Hero />
-          <DateScroll />
+          <SaveDate />
           <Events />
           <Moments />
           <Venues />
