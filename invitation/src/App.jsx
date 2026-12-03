@@ -308,7 +308,7 @@ export default function App() {
   const [phase, setPhase] = useState(location.hash === '#open' ? 'open' : 'closed'); // (#open skips the book) closed → opening → open
   const audioRef = useRef(null);
   const [playing, setPlaying] = useState(false);
-  const startMusic = () => { const el = audioRef.current; if (C.audioSrc && el) { el.volume = 0.55; el.play().then(() => setPlaying(true)).catch(() => {}); } };
+  const startMusic = () => { const el = audioRef.current; if (C.audioSrc && el) { el.volume = 0.7; el.play().then(() => setPlaying(true)).catch(() => {}); } };
   const open = () => {
     if (phase !== 'closed') return;
     startMusic();
@@ -317,6 +317,21 @@ export default function App() {
   };
   const skip = () => { startMusic(); setPhase('open'); };
   useEffect(() => { document.body.style.overflow = phase === 'open' ? '' : 'hidden'; }, [phase]);
+  // Music only while the page is on screen: pause when the guest switches app/tab, locks the phone
+  // or leaves; resume on return only if it was playing (a manual pause stays paused).
+  useEffect(() => {
+    const el = audioRef.current; if (!el) return;
+    let resume = false;
+    const hide = () => { if (!el.paused) { resume = true; el.pause(); } };
+    const onVis = () => {
+      if (document.hidden) hide();
+      else if (resume) { resume = false; el.play().catch(() => setPlaying(false)); }
+    };
+    const onPageHide = () => { hide(); };
+    document.addEventListener('visibilitychange', onVis);
+    window.addEventListener('pagehide', onPageHide);
+    return () => { document.removeEventListener('visibilitychange', onVis); window.removeEventListener('pagehide', onPageHide); };
+  }, []);
   return (
     <>
       <SvgDefs />
