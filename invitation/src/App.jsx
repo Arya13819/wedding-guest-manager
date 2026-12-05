@@ -163,14 +163,42 @@ function Countdown() {
 }
 
 /* ───────── events carousel ───────── */
-function Events() {
+const CARD_MS = 3000;   // each event card stays this long during the auto slideshow
+function Events({ auto }) {
   const ref = useRef(null);
   const [idx, setIdx] = useState(0);
+  const idxRef = useRef(0);
+  const [inView, setInView] = useState(false);
   const onScroll = () => {
     const el = ref.current; const card = el.children[0]; if (!card) return;
     const step = card.offsetWidth + parseFloat(getComputedStyle(el).columnGap || 16);
-    setIdx(Math.min(C.events.length - 1, Math.round(el.scrollLeft / step)));
+    const i = Math.min(C.events.length - 1, Math.round(el.scrollLeft / step));
+    idxRef.current = i; setIdx(i);
   };
+  useEffect(() => {
+    const el = ref.current; if (!('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: .6 });
+    io.observe(el); return () => io.disconnect();
+  }, []);
+  // auto-advance one card every CARD_MS while the carousel is on screen; the vertical slideshow
+  // waits (data-busy) until the last card has been shown. A touch pauses it for 8 s.
+  useEffect(() => {
+    const el = ref.current;
+    if (!auto || !inView) { el.dataset.busy = '0'; return; }
+    const last = C.events.length - 1;
+    let t = 0, pausedUntil = 0;
+    el.dataset.busy = idxRef.current < last ? '1' : '0';
+    const tick = () => {
+      if (Date.now() < pausedUntil || document.hidden) { t = setTimeout(tick, 500); return; }
+      if (idxRef.current >= last) { el.dataset.busy = '0'; return; }
+      goTo(idxRef.current + 1);
+      t = setTimeout(tick, CARD_MS);
+    };
+    const touch = () => { pausedUntil = Date.now() + 8000; };
+    el.addEventListener('touchstart', touch, { passive: true }); el.addEventListener('pointerdown', touch);
+    t = setTimeout(tick, CARD_MS);
+    return () => { clearTimeout(t); el.dataset.busy = '0'; el.removeEventListener('touchstart', touch); el.removeEventListener('pointerdown', touch); };
+  }, [auto, inView]);
   const go = (dir) => { const el = ref.current; const card = el.children[0]; el.scrollBy({ left: dir * (card.offsetWidth + 16), behavior: 'smooth' }); };
   const goTo = (i) => { const el = ref.current; const card = el.children[0]; el.scrollTo({ left: i * (card.offsetWidth + 16), behavior: 'smooth' }); };
   return (
@@ -337,6 +365,7 @@ function useAutoScroll(active) {
     };
     function next() {
       if (document.hidden) return;
+      if (document.querySelector('.car[data-busy="1"]')) { schedule(1000); return; } // event cards still sliding
       const target = stops().find((y) => y > window.scrollY + 8);
       if (target === undefined) return;            // reached the end of the page: stay there
       glide(target);
@@ -397,7 +426,7 @@ export default function App() {
         <main className="page" id="top">
           <Hero />
           <SaveDate />
-          <Events />
+          <Events auto={auto} />
           <Moments />
           <Venues />
           <Contact />
