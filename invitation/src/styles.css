@@ -276,3 +276,12 @@ body{font-variant-numeric:lining-nums;font-feature-settings:"lnum" 1}
   border:1px solid var(--gold);background:var(--ivory);color:var(--burg);font:600 15px "Cormorant Garamond",Georgia,serif;cursor:pointer;
   display:inline-flex;align-items:center;gap:8px;box-shadow:0 6px 14px rgba(90,31,18,.15)}
 .auto-btn span{font-size:11px;letter-spacing:-.1em}
+
+/* auto slideshow: only the current slide's blocks are shown; a veil gives the video-style transition */
+[data-ss="off"]{opacity:0!important;visibility:hidden}
+.ss-veil{position:fixed;left:0;right:0;top:0;height:100%;z-index:55;pointer-events:none;opacity:0;will-change:transform,opacity,clip-path;
+  background:radial-gradient(120% 70% at 50% 45%,var(--ivory) 0%,var(--ivory) 35%,var(--blush) 100%)}
+.ss-veil::after{content:"";position:absolute;inset:0;background:radial-gradient(40% 25% at 50% 45%,rgba(196,161,106,.28),transparent 70%)}
+.ss-veil[data-fx="wipe"]{top:-25%;height:150%;
+  background:linear-gradient(180deg,transparent 0%,var(--ivory) 17%,var(--blush) 50%,var(--ivory) 83%,transparent 100%)}
+.ss-veil[data-fx="wipe"]::after{background:linear-gradient(180deg,transparent 14%,rgba(196,161,106,.45) 16.5%,transparent 19%,transparent 81%,rgba(196,161,106,.45) 83.5%,transparent 86%)}

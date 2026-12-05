@@ -331,55 +331,126 @@ function Music({ audioRef, playing, setPlaying }) {
   );
 }
 
-/* ───────── auto-scroll slideshow: hold each screen, then glide slowly to the next ───────── */
-const HOLD_MS = 6000;        // time each screen stays still (5–7 s)
+/* ───────── auto slideshow: one "slide" at a time, video-style transition between slides ─────────
+   A slide = the run of consecutive blocks (headings, cards, the baraat box, …) that fits on the screen
+   together. Only that slide's blocks are shown (the rest of the page is hidden), so nothing ever
+   appears cut at the screen edge. A block taller than the screen gets its own slide(s) and is shown
+   top first, then the rest of it. */
+const HOLD_MS = 6000;        // time each slide stays still (5–7 s)
 const RESUME_MS = 8000;      // after the guest touches/scrolls, wait this long before continuing
+const FX = ['dip', 'wipe', 'iris'];
 function useAutoScroll(active) {
   useEffect(() => {
     if (!active) return;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let timer = 0, raf = 0, dead = false;
+    let timer = 0, dead = false, fxN = 0, cur = null, busy = false;
+    const anims = [];
     const jump = (y) => window.scrollTo({ top: y, behavior: 'instant' });
-    // stops = top of every section; tall sections also get a stop every ~80% of a screen
-    const stops = () => {
-      const vh = window.innerHeight, max = document.documentElement.scrollHeight - vh, out = [];
-      document.querySelectorAll('main.page > *').forEach((el) => {
-        const top = el.getBoundingClientRect().top + window.scrollY, h = el.offsetHeight;
-        for (let y = top; y === top || y < top + h - vh * .9; y += vh * .8) out.push(Math.round(Math.min(max, Math.max(0, y))));
+    const veil = document.createElement('div');
+    veil.className = 'ss-veil'; veil.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(veil);
+
+    const blocksNow = () => {
+      const out = [];
+      document.querySelectorAll('main.page > *').forEach((sec) => {
+        const kids = sec.tagName === 'SECTION' && sec.children.length ? [...sec.children] : [sec];
+        kids.forEach((el) => {
+          const r = el.getBoundingClientRect(); if (r.height < 1) return;
+          const a = r.top + window.scrollY, b = a + (el.offsetHeight || r.height); // layout size (ignores our own scale)
+          const last = out[out.length - 1];
+          if (r.height <= 48 && last) { last.b = Math.max(last.b, b); last.els.push(el); } // tiny bits (dots, hints) ride along
+          else out.push({ a, b, els: [el] });
+        });
       });
-      const s = [...new Set(out)].sort((p, q) => p - q).filter((y, i, arr) => i === 0 || y - arr[i - 1] > vh * .25);
-      const end = Math.max(0, max), last = s[s.length - 1];
-      if (last < end - 2) { if (end - last < vh * .25) s[s.length - 1] = end; else s.push(end); } // always finish at the very bottom
-      return s;
+      return out.sort((p, q) => p.a - q.a);
     };
+    const slides = () => {
+      const vh = window.innerHeight, max = Math.max(0, document.documentElement.scrollHeight - vh);
+      const m = Math.min(28, vh * .035), room = vh - 2 * m, out = [];
+      const bl = blocksNow();
+      const clampY = (y) => Math.min(max, Math.max(0, Math.round(y)));
+      for (let i = 0; i < bl.length;) {
+        const g = [bl[i]]; let j = i + 1;
+        while (j < bl.length && bl[j].b - g[0].a <= room) g.push(bl[j++]);
+        const a = g[0].a, b = Math.max(...g.map((x) => x.b)), els = g.flatMap((x) => x.els);
+        const main = els[0], h = main.offsetHeight || (b - a), k = room / h;
+        if (b - a <= vh) out.push({ key: `${i}`, y: clampY((a + b) / 2 - vh / 2), els });
+        else if (k >= .7) out.push({ key: `${i}`, y: clampY(a - m), els: [main], scale: k }); // a bit taller than the screen: shrink it to fit, whole
+        else for (let y = a - m, p = 0; ; y += vh * .8, p++) {       // much taller: walk through it
+          const yy = clampY(Math.min(y, b + m - vh));
+          out.push({ key: `${i}.${p}`, y: yy, els, part: true });
+          if (yy >= b + m - vh - 1 || yy >= max) break;
+        }
+        i = j;
+      }
+      return out;
+    };
+    const scaled = new Set();
+    const unscale = () => { scaled.forEach((el) => { el.style.transform = ''; el.style.transformOrigin = ''; }); scaled.clear(); };
+    const showOnly = ({ els, scale }) => {
+      unscale();
+      if (scale) { els[0].style.transformOrigin = '50% 0'; els[0].style.transform = `scale(${scale.toFixed(4)})`; scaled.add(els[0]); }
+      const keep = new Set(els);
+      blocksNow().forEach((x) => x.els.forEach((el) => { if (keep.has(el)) delete el.dataset.ss; else el.dataset.ss = 'off'; })); // (data attr: React re-renders className)
+      els.forEach((el) => { if (el.classList.contains('reveal')) el.classList.add('in'); });
+    };
+    const showAll = () => { unscale(); document.querySelectorAll('[data-ss]').forEach((el) => { delete el.dataset.ss; }); };
     const schedule = (ms = HOLD_MS) => { clearTimeout(timer); timer = setTimeout(next, ms); };
-    const glide = (to) => {
-      const from = window.scrollY, d = to - from;
-      if (reduce || Math.abs(d) < 2) { jump(to); schedule(); return; }
-      const dur = Math.min(4000, 1800 + Math.abs(d) * .9), t0 = performance.now();
-      const ease = (t) => (t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
-      const step = (t) => {
+    const play = (el, kf, o) => { const an = el.animate(kf, o); anims.push(an); return an.finished.catch(() => {}); };
+
+    const enter = ({ els, scale = 1 }) => els.forEach((el, k) => play(el, [
+      { opacity: 0, transform: `translateY(34px) scale(${(scale * .965).toFixed(4)})`, filter: 'blur(6px)' },
+      { opacity: 1, transform: scale === 1 ? 'none' : `scale(${scale.toFixed(4)})`, filter: 'blur(0)' },
+    ], { duration: 950, delay: 140 + k * 130, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' }));
+
+    async function go(s) {
+      if (reduce) { jump(s.y); showOnly(s); cur = s; schedule(); return; }
+      busy = true;
+      if (cur && s.part && cur.els[0] === s.els[0]) {               // same tall card: glide on to its next part
+        const from = window.scrollY, d = s.y - from, dur = 1800, t0 = performance.now();
+        await new Promise((res) => { const st = (t) => { if (dead) return res(); const k = Math.min(1, (t - t0) / dur);
+          jump(from + d * (k < .5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2)); k < 1 ? requestAnimationFrame(st) : res(); }; requestAnimationFrame(st); });
+      } else {
+        const fx = FX[fxN++ % FX.length];
+        veil.getAnimations().forEach((an) => an.cancel());
+        veil.dataset.fx = fx;
+        const IN = { duration: 520, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'forwards' };
+        const OUT = { duration: 700, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'forwards' };
+        if (fx === 'dip') await play(veil, [{ opacity: 0 }, { opacity: 1 }], IN);
+        if (fx === 'wipe') await play(veil, [{ opacity: 1, transform: 'translateY(105%)' }, { opacity: 1, transform: 'translateY(0)' }], IN);
+        if (fx === 'iris') await play(veil, [{ opacity: 1, clipPath: 'circle(0% at 50% 50%)' }, { opacity: 1, clipPath: 'circle(75% at 50% 50%)' }], IN);
         if (dead) return;
-        const k = Math.min(1, (t - t0) / dur); jump(from + d * ease(k));
-        if (k < 1) raf = requestAnimationFrame(step); else schedule();
-      };
-      raf = requestAnimationFrame(step);
-    };
-    function next() {
-      if (document.hidden) return;
-      if (document.querySelector('.car[data-busy="1"]')) { schedule(1000); return; } // event cards still sliding
-      const target = stops().find((y) => y > window.scrollY + 8);
-      if (target === undefined) return;            // reached the end of the page: stay there
-      glide(target);
+        jump(s.y); showOnly(s); enter(s);
+        const out = fx === 'wipe'
+          ? play(veil, [{ opacity: 1, transform: 'translateY(0)' }, { opacity: 1, transform: 'translateY(-105%)' }], OUT)
+          : play(veil, [{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: fx === 'iris' ? 'scale(1.15)' : 'scale(1)' }], OUT);
+        out.then(() => { if (veil.dataset.fx === fx) veil.getAnimations().forEach((an) => an.cancel()); }); // back to the hidden resting state
+      }
+      cur = s; busy = false;
+      if (!dead) schedule();
     }
-    const interrupt = () => { cancelAnimationFrame(raf); schedule(RESUME_MS); };
-    const onVis = () => { if (document.hidden) { cancelAnimationFrame(raf); clearTimeout(timer); } else schedule(); };
+    function next() {
+      if (document.hidden || dead || busy) return;
+      if (document.querySelector('.car[data-busy="1"]')) { schedule(1000); return; } // event cards still sliding
+      const all = slides();
+      let i = cur ? all.findIndex((s) => s.key === cur.key) : -1;
+      if (i < 0) i = all.findIndex((s) => s.y >= window.scrollY - 8) - 1;        // after a manual scroll
+      const s = all[Math.max(0, i + 1)];
+      if (!s || (cur && s === all[i])) return;                                     // end of the page: stay there
+      go(s);
+    }
+    // start: show the first slide cleanly (no transition), then carry on
+    const first = slides().find((s) => s.y >= window.scrollY - 8) || slides()[0];
+    if (first) { jump(first.y); showOnly(first); cur = first; }
+    const interrupt = () => { if (busy) return; showAll(); cur = null; schedule(RESUME_MS); };
+    const onVis = () => { if (document.hidden) clearTimeout(timer); else schedule(); };
     const evs = ['wheel', 'touchstart', 'keydown'];
     evs.forEach((ev) => window.addEventListener(ev, interrupt, { passive: true }));
     document.addEventListener('visibilitychange', onVis);
     schedule();
     return () => {
-      dead = true; cancelAnimationFrame(raf); clearTimeout(timer);
+      dead = true; clearTimeout(timer); anims.forEach((an) => an.cancel());
+      showAll(); veil.remove(); // (showAll also undoes any fit-to-screen scale)
       evs.forEach((ev) => window.removeEventListener(ev, interrupt));
       document.removeEventListener('visibilitychange', onVis);
     };
