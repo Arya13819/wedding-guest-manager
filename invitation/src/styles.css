@@ -270,3 +270,9 @@ body{font-variant-numeric:lining-nums;font-feature-settings:"lnum" 1}
 .note-b{font-size:16.5px}
 .venue .small{font-size:16px}
 .sd-what{font-size:15.5px}
+
+/* auto-scroll toggle */
+.auto-btn{position:fixed;left:14px;bottom:max(14px,env(safe-area-inset-bottom));z-index:60;height:46px;padding:0 16px;border-radius:999px;
+  border:1px solid var(--gold);background:var(--ivory);color:var(--burg);font:600 15px "Cormorant Garamond",Georgia,serif;cursor:pointer;
+  display:inline-flex;align-items:center;gap:8px;box-shadow:0 6px 14px rgba(90,31,18,.15)}
+.auto-btn span{font-size:11px;letter-spacing:-.1em}

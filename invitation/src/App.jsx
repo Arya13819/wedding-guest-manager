@@ -303,11 +303,65 @@ function Music({ audioRef, playing, setPlaying }) {
   );
 }
 
+/* ───────── auto-scroll slideshow: hold each screen, then glide slowly to the next ───────── */
+const HOLD_MS = 6000;        // time each screen stays still (5–7 s)
+const RESUME_MS = 8000;      // after the guest touches/scrolls, wait this long before continuing
+function useAutoScroll(active) {
+  useEffect(() => {
+    if (!active) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let timer = 0, raf = 0, dead = false;
+    const jump = (y) => window.scrollTo({ top: y, behavior: 'instant' });
+    // stops = top of every section; tall sections also get a stop every ~80% of a screen
+    const stops = () => {
+      const vh = window.innerHeight, max = document.documentElement.scrollHeight - vh, out = [];
+      document.querySelectorAll('main.page > *').forEach((el) => {
+        const top = el.getBoundingClientRect().top + window.scrollY, h = el.offsetHeight;
+        for (let y = top; y === top || y < top + h - vh * .9; y += vh * .8) out.push(Math.round(Math.min(max, Math.max(0, y))));
+      });
+      out.push(Math.max(0, max));
+      return [...new Set(out)].sort((p, q) => p - q).filter((y, i, s) => i === 0 || y - s[i - 1] > vh * .25);
+    };
+    const schedule = (ms = HOLD_MS) => { clearTimeout(timer); timer = setTimeout(next, ms); };
+    const glide = (to) => {
+      const from = window.scrollY, d = to - from;
+      if (reduce || Math.abs(d) < 2) { jump(to); schedule(); return; }
+      const dur = Math.min(4000, 1800 + Math.abs(d) * .9), t0 = performance.now();
+      const ease = (t) => (t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+      const step = (t) => {
+        if (dead) return;
+        const k = Math.min(1, (t - t0) / dur); jump(from + d * ease(k));
+        if (k < 1) raf = requestAnimationFrame(step); else schedule();
+      };
+      raf = requestAnimationFrame(step);
+    };
+    function next() {
+      if (document.hidden) return;
+      const target = stops().find((y) => y > window.scrollY + 8);
+      if (target === undefined) return;            // reached the end of the page: stay there
+      glide(target);
+    }
+    const interrupt = () => { cancelAnimationFrame(raf); schedule(RESUME_MS); };
+    const onVis = () => { if (document.hidden) { cancelAnimationFrame(raf); clearTimeout(timer); } else schedule(); };
+    const evs = ['wheel', 'touchstart', 'keydown'];
+    evs.forEach((ev) => window.addEventListener(ev, interrupt, { passive: true }));
+    document.addEventListener('visibilitychange', onVis);
+    schedule();
+    return () => {
+      dead = true; cancelAnimationFrame(raf); clearTimeout(timer);
+      evs.forEach((ev) => window.removeEventListener(ev, interrupt));
+      document.removeEventListener('visibilitychange', onVis);
+    };
+  }, [active]);
+}
+
 /* ───────── app ───────── */
 export default function App() {
   const [phase, setPhase] = useState(location.hash === '#open' ? 'open' : 'closed'); // (#open skips the book) closed → opening → open
   const audioRef = useRef(null);
   const [playing, setPlaying] = useState(false);
+  const [auto, setAuto] = useState(true);
+  useAutoScroll(phase === 'open' && auto);
   const startMusic = () => { const el = audioRef.current; if (C.audioSrc && el) { el.volume = 0.7; el.play().then(() => setPlaying(true)).catch(() => {}); } };
   const open = () => {
     if (phase !== 'closed') return;
@@ -351,6 +405,12 @@ export default function App() {
         </main>
       )}
       <Music audioRef={audioRef} playing={playing} setPlaying={setPlaying} />
+      {phase === 'open' && (
+        <button className="auto-btn" onClick={() => setAuto(v => !v)} aria-pressed={auto}
+          aria-label={auto ? 'Auto scroll band karein' : 'Auto scroll chalu karein'}>
+          <span aria-hidden="true">{auto ? '❚❚' : '▶'}</span> Auto
+        </button>
+      )}
     </>
   );
 }
