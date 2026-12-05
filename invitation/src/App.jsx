@@ -352,29 +352,33 @@ function useAutoScroll(active) {
 
     const blocksNow = () => {
       const out = [];
-      document.querySelectorAll('main.page > *').forEach((sec) => {
+      document.querySelectorAll('main.page > *').forEach((sec, si) => {
         const kids = sec.tagName === 'SECTION' && sec.children.length ? [...sec.children] : [sec];
         kids.forEach((el) => {
           const r = el.getBoundingClientRect(); if (r.height < 1) return;
           const a = r.top + window.scrollY, b = a + (el.offsetHeight || r.height); // layout size (ignores our own scale)
           const last = out[out.length - 1];
-          if (r.height <= 48 && last) { last.b = Math.max(last.b, b); last.els.push(el); } // tiny bits (dots, hints) ride along
-          else out.push({ a, b, els: [el] });
+          if (last && (r.height <= 48 || sec.tagName === 'FOOTER')) { last.b = Math.max(last.b, b); last.els.push(el); } // tiny bits (dots, hints) and the footer ride along
+          else out.push({ a, b, els: [el], si });
         });
       });
       return out.sort((p, q) => p.a - q.a);
     };
     const slides = () => {
       const vh = window.innerHeight, max = Math.max(0, document.documentElement.scrollHeight - vh);
-      const m = Math.min(28, vh * .035), room = vh - 2 * m, out = [];
+      const m = Math.min(14, vh * .02), room = vh - 2 * m, out = [];
       const bl = blocksNow();
       const clampY = (y) => Math.min(max, Math.max(0, Math.round(y)));
       for (let i = 0; i < bl.length;) {
         const g = [bl[i]]; let j = i + 1;
-        while (j < bl.length && bl[j].b - g[0].a <= room) g.push(bl[j++]);
+        while (j < bl.length && bl[j].si === g[0].si && bl[j].b - g[0].a <= room) g.push(bl[j++]); // never mix two sections on one slide
         const a = g[0].a, b = Math.max(...g.map((x) => x.b)), els = g.flatMap((x) => x.els);
         const main = els[0], h = main.offsetHeight || (b - a), k = room / h;
-        if (b - a <= vh) out.push({ key: `${i}`, y: clampY((a + b) / 2 - vh / 2), els });
+        if (b - a <= vh) {
+          const y = clampY((a + b) / 2 - vh / 2), prev = out[out.length - 1];
+          if (prev && prev.y === y && prev.si === g[0].si && !prev.part && !prev.scale) prev.els.push(...els); // both end up on the same final screen
+          else out.push({ key: `${i}`, y, els, si: g[0].si });
+        }
         else if (k >= .7) out.push({ key: `${i}`, y: clampY(a - m), els: [main], scale: k }); // a bit taller than the screen: shrink it to fit, whole
         else for (let y = a - m, p = 0; ; y += vh * .8, p++) {       // much taller: walk through it
           const yy = clampY(Math.min(y, b + m - vh));
