@@ -347,8 +347,10 @@ function useAutoScroll(active) {
         const top = el.getBoundingClientRect().top + window.scrollY, h = el.offsetHeight;
         for (let y = top; y === top || y < top + h - vh * .9; y += vh * .8) out.push(Math.round(Math.min(max, Math.max(0, y))));
       });
-      out.push(Math.max(0, max));
-      return [...new Set(out)].sort((p, q) => p - q).filter((y, i, s) => i === 0 || y - s[i - 1] > vh * .25);
+      const s = [...new Set(out)].sort((p, q) => p - q).filter((y, i, arr) => i === 0 || y - arr[i - 1] > vh * .25);
+      const end = Math.max(0, max), last = s[s.length - 1];
+      if (last < end - 2) { if (end - last < vh * .25) s[s.length - 1] = end; else s.push(end); } // always finish at the very bottom
+      return s;
     };
     const schedule = (ms = HOLD_MS) => { clearTimeout(timer); timer = setTimeout(next, ms); };
     const glide = (to) => {
