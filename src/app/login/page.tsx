@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { Mandala } from "@/components/ornament";
@@ -28,6 +29,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <p className="mb-8 mt-2 text-sm text-ink-mute">Sign in to manage your wedding guest list.</p>
           {sp.error === "no-wedding" && <p className="mb-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">No wedding is set up for this account yet. Run the seed script.</p>}
           <LoginForm next={sp.next} />
+          <p className="mt-6 text-center text-sm text-ink-mute">New here? <Link href="/signup" className="font-medium text-ink underline-offset-4 hover:underline">Create a free account</Link></p>
         </div>
       </section>
     </main>

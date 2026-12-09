@@ -130,12 +130,31 @@ export const clientPatch = z.object({
   phone: phoneUpdate,
   notes: z.string().trim().max(1000),
   weddingLimit: z.coerce.number().int().min(1, "At least 1").max(500),
-}).partial().extend({ active: z.boolean().optional() });
+}).partial().extend({
+  active: z.boolean().optional(),
+  /** Admin can extend or clear subscription-billed Agency access (null = billed manually, never locks). */
+  agencyUntil: z.coerce.date().nullable().optional(),
+});
 
 export const adminWeddingPatch = z.object({
   plan: planEnum.optional(),
   guestLimit: z.coerce.number().int().min(1, "At least 1").max(5000).optional(),
   expiresAt: z.coerce.date().nullable().optional(),
+});
+
+/** Public self sign-up: an account plus its first wedding (starts on Trial). */
+export const signupInput = z.object({
+  name: z.string().trim().min(2, "Name must be at least 2 characters").max(80),
+  email: z.string().trim().toLowerCase().email("Enter a valid email address"),
+  password: passwordField,
+  phone: phoneField.refine((v) => v !== "", "Phone number is required"),
+  accountType: z.enum(["COUPLE", "PLANNER"]).default("COUPLE"),
+  company: z.string().trim().max(100).default(""),
+  wedding: newWeddingInput,
+  /** Plan picked on the pricing section; the client goes to Billing after sign-up. */
+  plan: z.enum(["STARTER", "PREMIUM", "AGENCY"]).optional(),
+  /** Honeypot: real users never fill this in. */
+  website: z.string().max(200).optional(),
 });
 
 export const passwordChange = z.object({ current: z.string().min(1, "Enter your current password"), next: passwordField });

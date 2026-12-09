@@ -34,6 +34,9 @@ After a reboot, restart the local cluster with `npm run db:local`.
 | `APP_URL` | Public base URL (invitation links use the browser origin) |
 | `SEED_ORGANIZER_EMAIL`, `SEED_ORGANIZER_PASSWORD` | Demo client created by `npm run db:seed` |
 | `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` | Platform admin created by `npm run db:seed` |
+| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Razorpay API keys. Blank = online payment off |
+| `RAZORPAY_WEBHOOK_SECRET` | Secret of the Razorpay webhook (see *Payments*) |
+| `RAZORPAY_AGENCY_PLAN_ID` | Razorpay plan id for the monthly Agency subscription |
 
 ## Scripts
 
@@ -56,6 +59,39 @@ Sign in as the platform admin to run the business:
 - **Tenant isolation** — every API route scopes data to the signed-in client's current wedding; verified by tests.
 
 Clients change their own password under *Wedding Details → Account*.
+
+## Self sign-up and payments (Razorpay)
+
+- **Sign-up** (`/signup`): anyone can create an account with their first wedding on the free **Trial** (25 guests).
+  The pricing cards on the home page open `/signup?plan=…` and continue to Billing after sign-up.
+  Emails are not verified yet (no email provider): add verification together with "forgot password".
+- **Billing** (`/billing`, in the sidebar):
+  - **Starter / Premium**: a one-time payment per wedding. Starter → Premium pays only the difference.
+    The plan and guest limit change as soon as the payment is confirmed.
+  - **Agency**: ₹14,999 a month by UPI Autopay or card (Razorpay Subscriptions). While it is paid the client gets
+    10 weddings with 1000 guests each, and their Trial weddings move to Agency. Weddings bought per wedding keep their plan.
+    If a charge fails or they cancel, Agency weddings turn **read-only 3 days after the paid month ends**
+    (view and export still work) until they subscribe again. Cancelling stops at the end of the paid month.
+  - Payment history. GST invoices and refunds are handled outside the app (Razorpay dashboard).
+- Prices live in `src/lib/plans.ts` (`PLAN_PRICE`, in paise). The server always works out the amount.
+- Every payment is confirmed twice, by the checkout callback and by the webhook; both are idempotent,
+  so a closed browser or a repeated webhook never loses or double-applies a payment.
+- **Admin**: each client page shows their subscription, payments and **Agency paid until**. Change that date to extend
+  access by hand (e.g. after a UPI payment), or clear it for clients you bill manually (their Agency weddings never lock).
+  Manual plan changes work as before.
+
+### Switching Razorpay on
+
+1. Create an account at razorpay.com. Test Mode works without KYC; Live Mode needs KYC.
+2. **API keys**: Account & Settings → API Keys → Generate. Put them in `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET`.
+3. **Agency plan**: Subscriptions → Plans → Create plan: monthly, every 1 month, ₹14,999. Put its `plan_…` id in
+   `RAZORPAY_AGENCY_PLAN_ID`. (Subscriptions may need to be enabled for your account first.)
+4. **Webhook**: Account & Settings → Webhooks → Add: URL `https://<your-domain>/api/billing/webhook`, a secret of
+   your choice (also in `RAZORPAY_WEBHOOK_SECRET`), events `order.paid`, `payment.failed` and all `subscription.*`.
+   Razorpay can't reach `localhost`; to test webhooks locally use a tunnel (e.g. ngrok/cloudflared).
+5. Restart the app. Test with Razorpay's test cards / UPI id `success@razorpay`, then switch to Live keys.
+
+After pulling this change, run `npm run db:push` once (new Payment and Subscription tables).
 
 ## How it works
 
@@ -81,5 +117,5 @@ To add a provider, run a worker that selects due `SCHEDULED` reminders and updat
 - Set a strong `AUTH_SECRET`, serve over HTTPS (cookies become `Secure` in production), and use a managed Postgres.
 - The login throttle is in-memory (per instance); use Redis or similar when running several instances.
 - Public RSVP endpoint has no rate limit; put it behind your platform's WAF/rate limiter.
-- Accounts are created by the admin; there is no self-service sign-up (add it together with billing + email verification).
-- Not built yet: payments (Razorpay), email delivery / "forgot password", WhatsApp provider, white-label branding.
+- Sign-up is throttled per IP in memory and does not verify email addresses yet.
+- Not built yet: email delivery / email verification / "forgot password", GST invoices, WhatsApp provider, white-label branding.

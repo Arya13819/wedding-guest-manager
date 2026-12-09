@@ -32,6 +32,30 @@ enum Plan {
   AGENCY
 }
 
+enum PaymentKind {
+  PLAN_UPGRADE
+  SUBSCRIPTION
+}
+
+enum PaymentStatus {
+  CREATED
+  PAID
+  FAILED
+}
+
+/// Mirrors Razorpay subscription states.
+enum SubscriptionStatus {
+  CREATED
+  AUTHENTICATED
+  ACTIVE
+  PENDING
+  HALTED
+  PAUSED
+  CANCELLED
+  COMPLETED
+  EXPIRED
+}
+
 enum GuestCategory {
   FAMILY
   FRIENDS
@@ -84,9 +108,56 @@ model User {
   /// Suspended accounts cannot sign in. Guest invitation links keep working.
   active        Boolean     @default(true)
   lastLoginAt   DateTime?
+  /// Agency access paid by subscription until this time (plus a short grace).
+  /// Null = not billed by subscription (e.g. set up manually by the admin): never locked.
+  agencyUntil   DateTime?
+  /// "admin" for accounts the admin created, "signup" for self sign-up.
+  source        String      @default("admin")
   createdAt     DateTime    @default(now())
   weddings      Wedding[]
   auditLogs     AuditLog[]  @relation("AuditTarget")
+  payments      Payment[]
+  subscriptions Subscription[]
+}
+
+/// One Razorpay order (plan upgrade) or one subscription charge.
+model Payment {
+  id                String        @id @default(cuid())
+  userId            String
+  user              User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  weddingId         String?
+  wedding           Wedding?      @relation(fields: [weddingId], references: [id], onDelete: SetNull)
+  subscriptionId    String?
+  subscription      Subscription? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+  kind              PaymentKind
+  plan              Plan
+  fromPlan          Plan?
+  /// Amount in paise.
+  amount            Int
+  currency          String        @default("INR")
+  status            PaymentStatus @default(CREATED)
+  razorpayOrderId   String?       @unique
+  razorpayPaymentId String?       @unique
+  createdAt         DateTime      @default(now())
+  paidAt            DateTime?
+
+  @@index([userId, createdAt])
+}
+
+model Subscription {
+  id                     String             @id @default(cuid())
+  userId                 String
+  user                   User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  razorpaySubscriptionId String             @unique
+  status                 SubscriptionStatus @default(CREATED)
+  currentStart           DateTime?
+  currentEnd             DateTime?
+  cancelAtCycleEnd       Boolean            @default(false)
+  createdAt              DateTime           @default(now())
+  updatedAt              DateTime           @updatedAt
+  payments               Payment[]
+
+  @@index([userId, createdAt])
 }
 
 model AuditLog {
@@ -124,6 +195,7 @@ model Wedding {
   events      Event[]
   guests      Guest[]
   reminders   Reminder[]
+  payments    Payment[]
 }
 
 model Event {

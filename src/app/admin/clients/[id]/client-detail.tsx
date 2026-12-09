@@ -6,14 +6,20 @@ import { useToast } from "@/components/toast";
 import { Badge, Button, ConfirmModal, Field, Modal, PageHeader } from "@/components/ui";
 import { api, copyText } from "@/lib/client";
 import { fmtDate, fmtDateTime, timeAgo, toLocalInput } from "@/lib/format";
-import { ACCOUNT_LABEL, PLAN_GUEST_LIMIT, PLAN_LABEL, PLANS } from "@/lib/plans";
+import { ACCOUNT_LABEL, agencyPaid, formatInr, PLAN_GUEST_LIMIT, PLAN_LABEL, PLANS } from "@/lib/plans";
 
 type Plan = keyof typeof PLAN_LABEL;
 type Client = { id: string; name: string; email: string; accountType: "COUPLE" | "PLANNER"; company: string; phone: string; notes: string; active: boolean; weddingLimit: number; lastLoginAt: string | null; createdAt: string };
 type W = { id: string; label: string; date: string; venue: string; plan: Plan; guestLimit: number; expiresAt: string | null; guests: number; responded: number };
 type Log = { id: string; actor: string; action: string; detail: string; at: string };
+type Billing = {
+  source: string;
+  agencyUntil: string | null;
+  sub: { id: string; status: string; currentEnd: string | null; cancelAtCycleEnd: boolean } | null;
+  payments: { id: string; at: string; kind: "PLAN_UPGRADE" | "SUBSCRIPTION"; plan: Plan; amount: number; status: "CREATED" | "PAID" | "FAILED"; ref: string }[];
+};
 
-export function ClientDetail({ client, weddings, logs }: { client: Client; weddings: W[]; logs: Log[] }) {
+export function ClientDetail({ client, weddings, logs, billing }: { client: Client; weddings: W[]; logs: Log[]; billing: Billing }) {
   const router = useRouter();
   const toast = useToast();
   const refresh = () => router.refresh();
@@ -64,7 +70,7 @@ export function ClientDetail({ client, weddings, logs }: { client: Client; weddi
 
   return (
     <>
-      <PageHeader eyebrow={ACCOUNT_LABEL[client.accountType]} title={client.name} subtitle={`${client.email} · client since ${fmtDate(client.createdAt)} · last login ${client.lastLoginAt ? timeAgo(client.lastLoginAt) : "never"}`}
+      <PageHeader eyebrow={`${ACCOUNT_LABEL[client.accountType]}${billing.source === "signup" ? " · self sign-up" : ""}`} title={client.name} subtitle={`${client.email} · client since ${fmtDate(client.createdAt)} · last login ${client.lastLoginAt ? timeAgo(client.lastLoginAt) : "never"}`}
         actions={<>{client.active ? <Badge tone="green">Active</Badge> : <Badge tone="red">Suspended</Badge>}
           <Button size="sm" variant="secondary" disabled={!client.active} onClick={() => viewAs(weddings[0]?.id)}><Eye className="h-3.5 w-3.5" />View as client</Button></>} />
 
@@ -104,6 +110,8 @@ export function ClientDetail({ client, weddings, logs }: { client: Client; weddi
           {weddings.map((w) => <WeddingCard key={w.id} w={w} onChanged={refresh} onView={() => viewAs(w.id)} disabled={!client.active} />)}
         </div>
       </section>
+
+      <BillingSection clientId={client.id} billing={billing} onChanged={refresh} />
 
       <section className="mt-10">
         <h2 className="mb-3 text-2xl">Activity log</h2>
@@ -220,5 +228,54 @@ function AddWeddingModal({ clientId, onClose, onDone }: { clientId: string; onCl
         <div className="flex justify-end gap-2"><Button type="button" variant="secondary" onClick={onClose}>Cancel</Button><Button type="submit" loading={busy}>Add wedding</Button></div>
       </form>
     </Modal>
+  );
+}
+
+function BillingSection({ clientId, billing, onChanged }: { clientId: string; billing: Billing; onChanged: () => void }) {
+  const toast = useToast();
+  const initial = billing.agencyUntil ? toLocalInput(billing.agencyUntil).slice(0, 10) : "";
+  const [until, setUntil] = useState(initial);
+  const [busy, setBusy] = useState(false);
+  const paid = agencyPaid(billing.agencyUntil ? new Date(billing.agencyUntil) : null);
+  const total = billing.payments.filter((p) => p.status === "PAID").reduce((a, p) => a + p.amount, 0);
+
+  async function save() {
+    setBusy(true);
+    const res = await api(`/api/admin/clients/${clientId}`, "PATCH", { agencyUntil: until ? new Date(`${until}T23:59:00+05:30`).toISOString() : null });
+    setBusy(false);
+    if (!res.ok) return toast.error(res.error);
+    toast.success("Agency access updated"); onChanged();
+  }
+
+  return (
+    <section className="mt-10">
+      <h2 className="mb-3 text-2xl">Billing <span className="text-base text-ink-mute">{formatInr(total)} paid online</span></h2>
+      <div className="grid gap-4 lg:grid-cols-5">
+        <div className="card space-y-3 p-5 text-sm lg:col-span-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-ink-mute">Agency subscription</span>
+            {billing.sub ? <Badge tone={billing.sub.status === "ACTIVE" ? "green" : billing.sub.status === "PENDING" ? "amber" : "neutral"}>{billing.sub.status.toLowerCase()}</Badge> : <Badge>none</Badge>}
+            {billing.sub?.cancelAtCycleEnd && <Badge tone="amber">cancels at period end</Badge>}
+          </div>
+          {billing.sub && <p className="break-all text-xs text-ink-mute">{billing.sub.id}{billing.sub.currentEnd && ` · period ends ${fmtDate(billing.sub.currentEnd)}`}</p>}
+          <Field label="Agency paid until" hint={paid === null ? "Blank: not billed by subscription, Agency weddings never lock." : paid ? "Agency weddings are editable." : "Lapsed: Agency weddings are read-only."}>
+            {(id) => <input id={id} type="date" className="input" value={until} onChange={(e) => setUntil(e.target.value)} />}
+          </Field>
+          {until !== initial && <div className="flex justify-end"><Button size="sm" loading={busy} onClick={save}>Save</Button></div>}
+        </div>
+        <div className="card overflow-hidden lg:col-span-3">
+          {billing.payments.length === 0 ? <p className="p-6 text-center text-sm text-ink-mute">No online payments yet.</p> : (
+            <ul className="divide-y divide-line">
+              {billing.payments.map((p) => (
+                <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 text-sm">
+                  <span>{p.kind === "SUBSCRIPTION" ? "Agency monthly" : `${PLAN_LABEL[p.plan]} upgrade`} <span className="text-xs text-ink-mute">· {fmtDateTime(p.at)}{p.ref && ` · ${p.ref}`}</span></span>
+                  <span className="flex items-center gap-2"><span className="tabular-nums">{formatInr(p.amount)}</span>{p.status === "PAID" ? <Badge tone="green">paid</Badge> : <Badge tone="red">failed</Badge>}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+    </section>
   );
 }

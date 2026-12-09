@@ -41,7 +41,8 @@ Planners first: one planner doing 2 weddings a month pays you the same as 6 fami
 - **Free trial = 25 guests.** They feel it work, then hit the limit while real guests are waiting. Upgrade then.
 - **Planner pilot**: first wedding free, in exchange for a testimonial and a referral.
 - Don't discount the Premium plan; give extra value (bulk import done by you) instead.
-- Collect payment by UPI before upgrading the limit (Admin → client → plan). Razorpay checkout is the next build.
+- Clients can sign up and pay themselves (Billing page: UPI, card, netbanking; Agency by monthly auto-debit).
+  For someone who pays you by UPI directly, upgrade them by hand (Admin → client → plan, or "Agency paid until").
 
 ## Follow-up rhythm
 Day 0 demo → Day 1 WhatsApp "trial ready" → Day 3 check-in → Day 7 "kitne guests add hue?" → at limit: upgrade message. Track all of it in Admin → Leads.
@@ -51,7 +52,7 @@ Day 0 demo → Day 1 WhatsApp "trial ready" → Day 3 check-in → Day 7 "kitne 
 - Don't promise features that are not built yet (see "Next builds").
 
 ## Next builds that raise revenue
-1. Razorpay checkout + self-signup (removes you from every sale).
+1. ~~Razorpay checkout + self-signup~~ (done). Next: email verification + forgot password, GST invoices.
 2. Official WhatsApp Business API sending (needs a Meta-approved number; can be sold as an add-on).
 3. Planner white-label (their logo on guest invitations) — justifies a higher agency price.
 4. Email + forgot-password.

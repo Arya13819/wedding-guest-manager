@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { NextResponse } from "next/server";
 import { prisma } from "./db";
-import { isExpired } from "./plans";
+import { LOCK_MESSAGE, lockReason } from "./plans";
 import { SESSION_COOKIE, WEDDING_COOKIE, readSession } from "./session";
 
 export async function getCurrentUser() {
@@ -11,7 +11,7 @@ export async function getCurrentUser() {
   if (!session) return null;
   const user = await prisma.user.findUnique({
     where: { id: session.uid },
-    select: { id: true, name: true, email: true, role: true, accountType: true, weddingLimit: true, active: true },
+    select: { id: true, name: true, email: true, phone: true, role: true, accountType: true, weddingLimit: true, active: true, agencyUntil: true },
   });
   if (!user || !user.active) return null;
 
@@ -40,7 +40,8 @@ export async function requireWedding() {
   if (!user) redirect("/login");
   const { wedding, weddings } = await resolveWedding(user.id);
   if (!wedding) redirect(user.role === "SUPER_ADMIN" && !user.impersonator ? "/admin" : "/no-wedding");
-  return { user, wedding, weddings, expired: isExpired(wedding) };
+  const lock = lockReason(wedding, user);
+  return { user, wedding, weddings, lock, expired: lock !== null };
 }
 
 export async function requireAdmin() {
@@ -49,15 +50,14 @@ export async function requireAdmin() {
   return user;
 }
 
-/** For API routes: returns the wedding or an error response. Writes are blocked on expired weddings. */
+/** For API routes: returns the wedding or an error response. Writes are blocked on read-only weddings. */
 export async function apiWedding(opts: { write?: boolean } = {}) {
   const user = await getCurrentUser();
   if (!user) return { error: NextResponse.json({ error: "Please sign in." }, { status: 401 }) } as const;
   const { wedding } = await resolveWedding(user.id);
   if (!wedding) return { error: NextResponse.json({ error: "No wedding found for this account." }, { status: 404 }) } as const;
-  if (opts.write && isExpired(wedding)) {
-    return { error: NextResponse.json({ error: "This wedding has ended and is now read-only. Contact your account manager to extend it." }, { status: 403 }) } as const;
-  }
+  const lock = opts.write ? lockReason(wedding, user) : null;
+  if (lock) return { error: NextResponse.json({ error: LOCK_MESSAGE[lock] }, { status: 403 }) } as const;
   return { user, wedding } as const;
 }
 

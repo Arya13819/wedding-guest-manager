@@ -11,6 +11,8 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
     include: {
       weddings: { orderBy: { createdAt: "asc" }, include: { _count: { select: { guests: { where: { isDemo: false } } } } } },
       auditLogs: { orderBy: { createdAt: "desc" }, take: 15 },
+      payments: { where: { status: { not: "CREATED" } }, orderBy: { createdAt: "desc" }, take: 20 },
+      subscriptions: { orderBy: { createdAt: "desc" }, take: 1 },
     },
   });
   if (!user) notFound();
@@ -27,6 +29,12 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
           id: w.id, label: `${w.partnerOne} & ${w.partnerTwo}`, date: w.weddingDate.toISOString(), venue: w.venue, plan: w.plan, guestLimit: w.guestLimit,
           expiresAt: w.expiresAt?.toISOString() ?? null, guests: w._count.guests, responded: respondedBy.get(w.id) ?? 0,
         }))}
+        billing={{
+          source: user.source,
+          agencyUntil: user.agencyUntil?.toISOString() ?? null,
+          sub: user.subscriptions[0] ? { id: user.subscriptions[0].razorpaySubscriptionId, status: user.subscriptions[0].status, currentEnd: user.subscriptions[0].currentEnd?.toISOString() ?? null, cancelAtCycleEnd: user.subscriptions[0].cancelAtCycleEnd } : null,
+          payments: user.payments.map((p) => ({ id: p.id, at: (p.paidAt ?? p.createdAt).toISOString(), kind: p.kind, plan: p.plan, amount: p.amount, status: p.status, ref: p.razorpayPaymentId ?? p.razorpayOrderId ?? "" })),
+        }}
         logs={user.auditLogs.map((l) => ({ id: l.id, actor: l.actorName, action: l.action, detail: l.detail, at: l.createdAt.toISOString() }))}
       />
     </>

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { parseBody } from "@/lib/api";
 import { prisma } from "@/lib/db";
+import { planForNewWedding } from "@/lib/billing";
 import { defaultExpiry, PLAN_GUEST_LIMIT } from "@/lib/plans";
 import { WEDDING_COOKIE } from "@/lib/session";
 import { newWeddingInput } from "@/lib/validators";
@@ -17,8 +18,9 @@ export async function POST(req: Request) {
   if (owned >= user.weddingLimit) {
     return NextResponse.json({ error: `Your account includes ${user.weddingLimit} wedding${user.weddingLimit === 1 ? "" : "s"}. Contact your account manager to add more.` }, { status: 403 });
   }
+  const plan = planForNewWedding(user.agencyUntil);
   const wedding = await prisma.wedding.create({
-    data: { ...parsed.data, ownerId: user.id, plan: "TRIAL", guestLimit: PLAN_GUEST_LIMIT.TRIAL, expiresAt: defaultExpiry(parsed.data.weddingDate) },
+    data: { ...parsed.data, ownerId: user.id, plan, guestLimit: PLAN_GUEST_LIMIT[plan], expiresAt: defaultExpiry(parsed.data.weddingDate) },
   });
   const res = NextResponse.json({ wedding }, { status: 201 });
   res.cookies.set(WEDDING_COOKIE, wedding.id, { path: "/", httpOnly: true, sameSite: "lax", maxAge: 60 * 60 * 24 * 365 });

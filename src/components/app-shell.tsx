@@ -1,5 +1,5 @@
 "use client";
-import { Activity, BellRing, LayoutDashboard, LogOut, Mail, Menu, Settings, UtensilsCrossed, Users, X, ClipboardCheck } from "lucide-react";
+import { Activity, BellRing, CreditCard, LayoutDashboard, LogOut, Mail, Menu, Settings, UtensilsCrossed, Users, X, ClipboardCheck } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -17,6 +17,7 @@ const NAV = [
   { href: "/reminders", label: "Reminders", icon: BellRing },
   { href: "/live", label: "Live Updates", icon: Activity },
   { href: "/settings", label: "Wedding Details", icon: Settings },
+  { href: "/billing", label: "Billing", icon: CreditCard },
 ];
 
 export function AppShell({ couple, dateLabel, userName, switcher, banner, children }: { couple: string; dateLabel: string; userName: string; switcher: SwitcherProps; banner?: React.ReactNode; children: React.ReactNode }) {
