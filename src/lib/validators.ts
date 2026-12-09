@@ -1,20 +1,20 @@
 import { z } from "zod";
 import { normalizePhone } from "./phone";
 
-const phoneField = z
-  .string()
-  .max(32)
-  .default("")
-  .transform((v, ctx) => {
-    const n = normalizePhone(v);
-    if (n === null) {
-      ctx.addIssue({ code: "custom", message: "Enter a valid phone number, e.g. 98765 43210" });
-      return z.NEVER;
-    }
-    return n;
-  });
+const toPhone = (v: string, ctx: z.RefinementCtx) => {
+  const n = normalizePhone(v);
+  if (n === null) {
+    ctx.addIssue({ code: "custom", message: "Enter a valid phone number, e.g. 98765 43210" });
+    return z.NEVER;
+  }
+  return n;
+};
+const phoneField = z.string().max(32).default("").transform(toPhone);
+/** Same check without a default, for partial updates (a missing field must stay missing). */
+const phoneUpdate = z.string().max(32).transform(toPhone);
 
-const emailField = z.union([z.literal(""), z.string().trim().toLowerCase().email("Enter a valid email address")]).default("");
+const emailUpdate = z.union([z.literal(""), z.string().trim().toLowerCase().email("Enter a valid email address")]);
+const emailField = emailUpdate.default("");
 
 export const categoryEnum = z.enum(["FAMILY", "FRIENDS", "COLLEAGUES", "OTHER"]);
 export const foodEnum = z.enum(["VEGETARIAN", "NON_VEGETARIAN"]);
@@ -29,8 +29,20 @@ export const guestInput = z.object({
   plusOneAllowed: z.coerce.boolean().default(false),
 });
 
-/** Organizer edit: guest fields plus optional manual RSVP overrides. */
-export const guestPatch = guestInput.partial().extend({
+/**
+ * Organizer edit: guest fields plus optional manual RSVP overrides.
+ * Built without defaults: with guestInput.partial(), zod would still fill a default for every
+ * missing field, so "Mark sent" (which sends only invitationStatus) wiped phone, email, seats etc.
+ */
+export const guestPatch = z.object({
+  name: z.string().trim().min(2, "Name must be at least 2 characters").max(80),
+  familyName: z.string().trim().max(80),
+  category: categoryEnum,
+  phone: phoneUpdate,
+  email: emailUpdate,
+  invitedCount: z.coerce.number().int().min(1, "At least 1 seat").max(20, "Maximum 20 seats"),
+  plusOneAllowed: z.coerce.boolean(),
+}).partial().extend({
   rsvpStatus: z.enum(["PENDING", "CONFIRMED", "DECLINED"]).optional(),
   attendees: z.coerce.number().int().min(0).max(20).optional(),
   foodPreference: foodEnum.nullable().optional(),
@@ -109,7 +121,16 @@ export const clientInput = z.object({
   wedding: newWeddingInput.extend({ plan: planEnum.default("TRIAL"), guestLimit: z.coerce.number().int().min(1).max(5000).optional() }).optional(),
 });
 
-export const clientPatch = clientInput.omit({ wedding: true, password: true, email: true }).partial().extend({ active: z.boolean().optional() });
+// Built without defaults: with .partial(), zod would still fill a default for every missing field
+// (e.g. "Suspend", which sends only `active`, would reset accountType/company/phone/notes).
+export const clientPatch = z.object({
+  name: z.string().trim().min(2, "Name must be at least 2 characters").max(80),
+  accountType: z.enum(["COUPLE", "PLANNER"]),
+  company: z.string().trim().max(100),
+  phone: phoneUpdate,
+  notes: z.string().trim().max(1000),
+  weddingLimit: z.coerce.number().int().min(1, "At least 1").max(500),
+}).partial().extend({ active: z.boolean().optional() });
 
 export const adminWeddingPatch = z.object({
   plan: planEnum.optional(),
