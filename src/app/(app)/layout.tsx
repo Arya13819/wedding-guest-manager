@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AppShell } from "@/components/app-shell";
 import { ImpersonationBanner } from "@/components/impersonation-banner";
+import { VerifyBanner } from "@/components/verify-banner";
 import { requireWedding } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { fmtDate } from "@/lib/format";
@@ -29,6 +30,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       banner={
         <>
           {user.impersonator && <ImpersonationBanner client={user.name} />}
+          {user.needsVerification && <VerifyBanner email={user.email} disabled={!!user.impersonator} />}
           {lock === "ended" && (
             <div role="status" className="mb-6 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
               This wedding ended on {fmtDate(wedding.expiresAt!)} and is now read-only. You can still view and export everything. Contact your account manager to extend it.

@@ -14,6 +14,7 @@ type W = { id: string; label: string; date: string; venue: string; plan: Plan; g
 type Log = { id: string; actor: string; action: string; detail: string; at: string };
 type Billing = {
   source: string;
+  emailVerified: boolean;
   agencyUntil: string | null;
   sub: { id: string; status: string; currentEnd: string | null; cancelAtCycleEnd: boolean } | null;
   payments: { id: string; at: string; kind: "PLAN_UPGRADE" | "SUBSCRIPTION"; plan: Plan; amount: number; status: "CREATED" | "PAID" | "FAILED"; ref: string }[];
@@ -70,7 +71,7 @@ export function ClientDetail({ client, weddings, logs, billing }: { client: Clie
 
   return (
     <>
-      <PageHeader eyebrow={`${ACCOUNT_LABEL[client.accountType]}${billing.source === "signup" ? " · self sign-up" : ""}`} title={client.name} subtitle={`${client.email} · client since ${fmtDate(client.createdAt)} · last login ${client.lastLoginAt ? timeAgo(client.lastLoginAt) : "never"}`}
+      <PageHeader eyebrow={`${ACCOUNT_LABEL[client.accountType]}${billing.source === "signup" ? ` · self sign-up · email ${billing.emailVerified ? "confirmed" : "not confirmed"}` : ""}`} title={client.name} subtitle={`${client.email} · client since ${fmtDate(client.createdAt)} · last login ${client.lastLoginAt ? timeAgo(client.lastLoginAt) : "never"}`}
         actions={<>{client.active ? <Badge tone="green">Active</Badge> : <Badge tone="red">Suspended</Badge>}
           <Button size="sm" variant="secondary" disabled={!client.active} onClick={() => viewAs(weddings[0]?.id)}><Eye className="h-3.5 w-3.5" />View as client</Button></>} />
 

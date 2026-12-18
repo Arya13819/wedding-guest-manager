@@ -9,6 +9,9 @@ export async function billingContext() {
   if (ctx.user.impersonator) {
     return { error: NextResponse.json({ error: "Payments are disabled while viewing as a client." }, { status: 403 }) } as const;
   }
+  if (ctx.user.needsVerification) {
+    return { error: NextResponse.json({ error: "Please confirm your email first. Use the link we sent you, or “Resend email” at the top of the page." }, { status: 403 }) } as const;
+  }
   const cfg = razorpayConfig();
   if (!cfg) {
     return { error: NextResponse.json({ error: "Online payment isn’t switched on yet. Please contact us to upgrade." }, { status: 503 }) } as const;

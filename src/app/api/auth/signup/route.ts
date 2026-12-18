@@ -1,6 +1,7 @@
 import bcrypt from "bcryptjs";
 import { NextResponse } from "next/server";
 import { parseBody, serverError } from "@/lib/api";
+import { sendVerificationEmail } from "@/lib/account-mail";
 import { audit } from "@/lib/audit";
 import { prisma } from "@/lib/db";
 import { defaultExpiry, PLAN_GUEST_LIMIT } from "@/lib/plans";
@@ -41,6 +42,7 @@ export async function POST(req: Request) {
       include: { weddings: { select: { id: true } } },
     });
     await audit({ id: user.id, name: user.name }, "client.signup", user.id, `${user.accountType}${plan ? `, wants ${plan}` : ""}`);
+    await sendVerificationEmail(user);
 
     const res = NextResponse.json({ ok: true, next: plan ? `/billing?plan=${plan}` : "/dashboard" }, { status: 201 });
     res.cookies.set(SESSION_COOKIE, await signSession(user.id), sessionCookieOptions);

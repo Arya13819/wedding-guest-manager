@@ -31,6 +31,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
         }))}
         billing={{
           source: user.source,
+          emailVerified: !!user.emailVerifiedAt,
           agencyUntil: user.agencyUntil?.toISOString() ?? null,
           sub: user.subscriptions[0] ? { id: user.subscriptions[0].razorpaySubscriptionId, status: user.subscriptions[0].status, currentEnd: user.subscriptions[0].currentEnd?.toISOString() ?? null, cancelAtCycleEnd: user.subscriptions[0].cancelAtCycleEnd } : null,
           payments: user.payments.map((p) => ({ id: p.id, at: (p.paidAt ?? p.createdAt).toISOString(), kind: p.kind, plan: p.plan, amount: p.amount, status: p.status, ref: p.razorpayPaymentId ?? p.razorpayOrderId ?? "" })),

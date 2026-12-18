@@ -52,7 +52,7 @@ Day 0 demo → Day 1 WhatsApp "trial ready" → Day 3 check-in → Day 7 "kitne 
 - Don't promise features that are not built yet (see "Next builds").
 
 ## Next builds that raise revenue
-1. ~~Razorpay checkout + self-signup~~ (done). Next: email verification + forgot password, GST invoices.
+1. ~~Razorpay checkout + self-signup~~ (done), email confirmation + forgot password (done; needs an email provider before going live). Next: GST invoices.
 2. Official WhatsApp Business API sending (needs a Meta-approved number; can be sold as an add-on).
 3. Planner white-label (their logo on guest invitations) — justifies a higher agency price.
 4. Email + forgot-password.

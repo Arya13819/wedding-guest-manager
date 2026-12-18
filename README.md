@@ -37,6 +37,7 @@ After a reboot, restart the local cluster with `npm run db:local`.
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Razorpay API keys. Blank = online payment off |
 | `RAZORPAY_WEBHOOK_SECRET` | Secret of the Razorpay webhook (see *Payments*) |
 | `RAZORPAY_AGENCY_PLAN_ID` | Razorpay plan id for the monthly Agency subscription |
+| `RESEND_API_KEY`, `MAIL_FROM` | Email via Resend. Blank = emails are only printed to the server log |
 
 ## Scripts
 
@@ -64,7 +65,8 @@ Clients change their own password under *Wedding Details → Account*.
 
 - **Sign-up** (`/signup`): anyone can create an account with their first wedding on the free **Trial** (25 guests).
   The pricing cards on the home page open `/signup?plan=…` and continue to Billing after sign-up.
-  Emails are not verified yet (no email provider): add verification together with "forgot password".
+  A confirmation email is sent; until the address is confirmed a banner is shown and payments are blocked
+  (the Trial works normally). Accounts the admin creates are not asked to confirm.
 - **Billing** (`/billing`, in the sidebar):
   - **Starter / Premium**: a one-time payment per wedding. Starter → Premium pays only the difference.
     The plan and guest limit change as soon as the payment is confirmed.
@@ -80,6 +82,21 @@ Clients change their own password under *Wedding Details → Account*.
   access by hand (e.g. after a UPI payment), or clear it for clients you bill manually (their Agency weddings never lock).
   Manual plan changes work as before.
 
+## Email: confirmation, password reset, receipts
+
+- **Confirm email**: link valid 48 hours; "Resend email" in the banner (max 3 links an hour).
+- **Forgot password** (`/forgot-password`, linked from sign-in): link valid 1 hour, single use. The reply is the same
+  whether or not the account exists. Resetting confirms the email too, so if someone signed up with another person's
+  address, the real owner can take the account over this way.
+- **Signing out everywhere**: resetting or changing a password, or an admin password reset, ends all other sessions.
+- **Payment emails**: a receipt for every upgrade and monthly Agency charge, and a warning when an Agency charge fails.
+- Links are stored only as SHA-256 hashes. Emails link to `APP_URL`, so set it to the public address in production.
+
+**Sending**: set `RESEND_API_KEY` and `MAIL_FROM` (a sender on a domain verified at resend.com). Without them nothing
+is sent: in development the full email, with its link, is printed in the `npm run dev` terminal so every flow can be
+tried; in production only a warning is logged, so set a provider before going live. Another provider (e.g. SMTP)
+can be added in `src/lib/mail.ts`.
+
 ### Switching Razorpay on
 
 1. Create an account at razorpay.com. Test Mode works without KYC; Live Mode needs KYC.
@@ -91,7 +108,7 @@ Clients change their own password under *Wedding Details → Account*.
    Razorpay can't reach `localhost`; to test webhooks locally use a tunnel (e.g. ngrok/cloudflared).
 5. Restart the app. Test with Razorpay's test cards / UPI id `success@razorpay`, then switch to Live keys.
 
-After pulling this change, run `npm run db:push` once (new Payment and Subscription tables).
+After pulling these changes, run `npm run db:push` once (new Payment, Subscription and AuthToken tables).
 
 ## How it works
 
@@ -117,5 +134,5 @@ To add a provider, run a worker that selects due `SCHEDULED` reminders and updat
 - Set a strong `AUTH_SECRET`, serve over HTTPS (cookies become `Secure` in production), and use a managed Postgres.
 - The login throttle is in-memory (per instance); use Redis or similar when running several instances.
 - Public RSVP endpoint has no rate limit; put it behind your platform's WAF/rate limiter.
-- Sign-up is throttled per IP in memory and does not verify email addresses yet.
-- Not built yet: email delivery / email verification / "forgot password", GST invoices, WhatsApp provider, white-label branding.
+- Sign-up and forgot-password are throttled per IP in memory (per instance).
+- Not built yet: GST invoices, WhatsApp provider, white-label branding.

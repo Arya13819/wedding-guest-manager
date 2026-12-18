@@ -1,9 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE, verifySession } from "@/lib/session";
 
-// Everything is organizer-only except the landing page + enquiry form, login, sign-up, guest invitation links,
+// Everything is organizer-only except the landing page + enquiry form, login, sign-up, the emailed account links, guest invitation links,
 // the guest RSVP endpoint and the Razorpay webhook (which is checked by its signature).
-const PUBLIC = [/^\/$/, /^\/api\/leads$/, /^\/login/, /^\/signup/, /^\/i\//, /^\/api\/auth\//, /^\/api\/rsvp\//, /^\/api\/billing\/webhook$/];
+const PUBLIC = [/^\/$/, /^\/api\/leads$/, /^\/login/, /^\/signup/, /^\/forgot-password/, /^\/reset-password/, /^\/verify-email/, /^\/i\//, /^\/api\/auth\//, /^\/api\/rsvp\//, /^\/api\/billing\/webhook$/];
 
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;

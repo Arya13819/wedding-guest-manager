@@ -18,12 +18,12 @@ export async function signSession(userId: string, adminId?: string, ttlSeconds =
     .sign(key());
 }
 
-export async function readSession(token: string | undefined): Promise<{ uid: string; adm?: string } | null> {
+export async function readSession(token: string | undefined): Promise<{ uid: string; adm?: string; iat: number } | null> {
   if (!token) return null;
   try {
     const { payload } = await jwtVerify(token, key());
     if (typeof payload.uid !== "string") return null;
-    return { uid: payload.uid, adm: typeof payload.adm === "string" ? payload.adm : undefined };
+    return { uid: payload.uid, adm: typeof payload.adm === "string" ? payload.adm : undefined, iat: payload.iat ?? 0 };
   } catch {
     return null;
   }
@@ -32,6 +32,10 @@ export async function readSession(token: string | undefined): Promise<{ uid: str
 export async function verifySession(token: string | undefined): Promise<string | null> {
   return (await readSession(token))?.uid ?? null;
 }
+
+/** A session issued (iat, seconds) before the last password change is no longer valid. */
+export const sessionStillValid = (iat: number, passwordChangedAt: Date | null) =>
+  !passwordChangedAt || iat >= Math.floor(passwordChangedAt.getTime() / 1000);
 
 export const WEDDING_COOKIE = "wgm_wedding";
 

@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { NextResponse } from "next/server";
 import { prisma } from "./db";
 import { LOCK_MESSAGE, lockReason } from "./plans";
-import { SESSION_COOKIE, WEDDING_COOKIE, readSession } from "./session";
+import { SESSION_COOKIE, WEDDING_COOKIE, readSession, sessionStillValid } from "./session";
 
 export async function getCurrentUser() {
   const store = await cookies();
@@ -11,19 +11,28 @@ export async function getCurrentUser() {
   if (!session) return null;
   const user = await prisma.user.findUnique({
     where: { id: session.uid },
-    select: { id: true, name: true, email: true, phone: true, role: true, accountType: true, weddingLimit: true, active: true, agencyUntil: true },
+    select: {
+      id: true, name: true, email: true, phone: true, role: true, accountType: true, weddingLimit: true, active: true, agencyUntil: true,
+      source: true, emailVerifiedAt: true, passwordChangedAt: true,
+    },
   });
   if (!user || !user.active) return null;
+  // A support session (adm) is tied to the admin's login, not the client's password.
+  if (!session.adm && !sessionStillValid(session.iat, user.passwordChangedAt)) return null;
 
   let impersonator: { id: string; name: string } | null = null;
   if (session.adm) {
     // An impersonation token is only honoured while the acting user is still an active super admin.
-    const admin = await prisma.user.findUnique({ where: { id: session.adm }, select: { id: true, name: true, role: true, active: true } });
+    const admin = await prisma.user.findUnique({ where: { id: session.adm }, select: { id: true, name: true, role: true, active: true, passwordChangedAt: true } });
     if (!admin || !admin.active || admin.role !== "SUPER_ADMIN") return null;
+    if (!sessionStillValid(session.iat, admin.passwordChangedAt)) return null;
     impersonator = { id: admin.id, name: admin.name };
   }
-  return { ...user, impersonator };
+  return { ...user, impersonator, needsVerification: needsEmailVerification(user) };
 }
+
+/** Self-signed-up accounts must confirm their email before paying. Admin-created accounts don't. */
+export const needsEmailVerification = (u: { source: string; emailVerifiedAt: Date | null }) => u.source === "signup" && !u.emailVerifiedAt;
 
 /** The wedding the user is currently working on (cookie choice, validated against ownership). */
 async function resolveWedding(userId: string) {

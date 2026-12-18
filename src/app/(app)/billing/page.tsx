@@ -34,6 +34,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
         online={!!cfg}
         agencyOnline={!!cfg?.agencyPlanId}
         viewingAs={!!user.impersonator}
+        unverified={user.needsVerification}
         highlight={sp.plan === "STARTER" || sp.plan === "PREMIUM" || sp.plan === "AGENCY" ? sp.plan : null}
         wedding={{ label: `${wedding.partnerOne} & ${wedding.partnerTwo}`, plan: wedding.plan, used, limit: wedding.guestLimit, ended: lock === "ended" }}
         quotes={{ STARTER: quote("STARTER"), PREMIUM: quote("PREMIUM") }}

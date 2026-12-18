@@ -14,6 +14,7 @@ type Props = {
   online: boolean;
   agencyOnline: boolean;
   viewingAs: boolean;
+  unverified: boolean;
   highlight: "STARTER" | "PREMIUM" | "AGENCY" | null;
   wedding: { label: string; plan: Plan; used: number; limit: number; ended: boolean };
   quotes: { STARTER: number | null; PREMIUM: number | null };
@@ -53,12 +54,12 @@ function openCheckout(opts: Record<string, unknown>, onSuccess: (r: RzpSuccess) 
   rzp.open();
 }
 
-export function BillingClient({ online, agencyOnline, viewingAs, highlight, wedding, quotes, agency, payments }: Props) {
+export function BillingClient({ online, agencyOnline, viewingAs, unverified, highlight, wedding, quotes, agency, payments }: Props) {
   const router = useRouter();
   const toast = useToast();
   const [busy, setBusy] = useState<null | "STARTER" | "PREMIUM" | "AGENCY" | "cancel">(null);
   const [confirmCancel, setConfirmCancel] = useState(false);
-  const canPay = online && !viewingAs;
+  const canPay = online && !viewingAs && !unverified;
 
   async function ensureCheckout() {
     try {
@@ -131,6 +132,7 @@ export function BillingClient({ online, agencyOnline, viewingAs, highlight, wedd
         <Notice>Online payment isn’t switched on yet. To upgrade now, contact us and we’ll upgrade your plan for you.</Notice>
       )}
       {viewingAs && <Notice>You’re viewing as this client, so payment buttons are turned off.</Notice>}
+      {unverified && !viewingAs && <Notice>Confirm your email to upgrade. Use the link we emailed you, or “Resend email” at the top of the page.</Notice>}
 
       {/* ── This wedding ─────────────────────────────────────────── */}
       <section>

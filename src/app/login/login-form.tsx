@@ -1,5 +1,6 @@
 "use client";
 import { Eye, EyeOff } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button, Field } from "@/components/ui";
@@ -43,6 +44,7 @@ export function LoginForm({ next }: { next?: string }) {
           </div>
         )}
       </Field>
+      <p className="-mt-2 text-right text-xs"><Link href="/forgot-password" className="text-ink-mute underline-offset-4 hover:text-ink hover:underline">Forgot password?</Link></p>
       {error && <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
       <Button type="submit" loading={loading} className="w-full" disabled={!email || !password}>Sign in</Button>
     </form>

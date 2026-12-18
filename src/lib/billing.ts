@@ -1,6 +1,8 @@
 import type { Plan, SubscriptionStatus } from "@prisma/client";
 import { audit } from "./audit";
 import { prisma } from "./db";
+import { receiptMail, subscriptionTroubleMail } from "./emails";
+import { sendMail } from "./mail";
 import { AGENCY_WEDDING_LIMIT, formatInr, PLAN_GUEST_LIMIT, PLAN_LABEL, PLAN_PRICE } from "./plans";
 import type { RzpSubscription } from "./razorpay";
 
@@ -17,6 +19,12 @@ export const toSubStatus = (s: string): SubscriptionStatus => {
 export const LIVE_SUB_STATUSES: SubscriptionStatus[] = ["AUTHENTICATED", "ACTIVE", "PENDING"];
 
 const fromUnix = (s: number | null | undefined) => (s ? new Date(s * 1000) : null);
+
+/** Best-effort email to the account owner (never blocks or fails a payment). */
+async function mailOwner(userId: string, build: (to: string, name: string) => Parameters<typeof sendMail>[0]) {
+  const u = await prisma.user.findUnique({ where: { id: userId }, select: { email: true, name: true } });
+  if (u) await sendMail(build(u.email, u.name));
+}
 
 /**
  * Marks an upgrade order paid and applies the plan to its wedding, exactly once.
@@ -43,6 +51,10 @@ export async function markOrderPaid(orderId: string, paymentId: string): Promise
   const { payment, wedding } = applied;
   await audit(RAZORPAY, "payment.upgrade", payment.userId,
     `${wedding ? `${wedding.partnerOne} & ${wedding.partnerTwo}: ` : ""}${payment.fromPlan ? PLAN_LABEL[payment.fromPlan] : "?"} → ${PLAN_LABEL[payment.plan]}, ${formatInr(payment.amount)} (${paymentId})`);
+  await mailOwner(payment.userId, (to, name) => receiptMail(to, name, {
+    what: `${PLAN_LABEL[payment.plan]} plan${wedding ? ` for ${wedding.partnerOne} & ${wedding.partnerTwo}` : ""}`,
+    amount: payment.amount, paymentId, at: payment.paidAt ?? new Date(),
+  }));
   return true;
 }
 
@@ -77,6 +89,7 @@ export async function syncSubscription(rzp: RzpSubscription): Promise<{ userId: 
     if (!wasActive) await audit(RAZORPAY, "subscription.active", sub.userId, `Agency, paid until ${currentEnd.toISOString().slice(0, 10)}`);
   } else if (status !== sub.status) {
     await audit(RAZORPAY, `subscription.${status.toLowerCase()}`, sub.userId, rzp.id);
+    if (status === "PENDING" || status === "HALTED") await mailOwner(sub.userId, (to, name) => subscriptionTroubleMail(to, name, status === "HALTED"));
   }
   return { userId: sub.userId, status };
 }
@@ -91,6 +104,7 @@ export async function recordSubscriptionCharge(rzpSubscriptionId: string, paymen
     data: { userId: sub.userId, subscriptionId: sub.id, kind: "SUBSCRIPTION", plan: "AGENCY", amount: amount || PLAN_PRICE.AGENCY, status: "PAID", razorpayPaymentId: paymentId, paidAt: new Date() },
   });
   await audit(RAZORPAY, "payment.subscription", sub.userId, `Agency monthly, ${formatInr(amount || PLAN_PRICE.AGENCY)} (${paymentId})`);
+  await mailOwner(sub.userId, (to, name) => receiptMail(to, name, { what: "Agency plan, monthly", amount: amount || PLAN_PRICE.AGENCY, paymentId, at: new Date() }));
 }
 
 /** Plan for a wedding the user adds themselves: Agency while their subscription is paid, else Trial. */
