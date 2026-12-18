@@ -2,6 +2,7 @@ import type { Plan, SubscriptionStatus } from "@prisma/client";
 import { audit } from "./audit";
 import { prisma } from "./db";
 import { receiptMail, subscriptionTroubleMail } from "./emails";
+import { tryIssueInvoice } from "./invoices";
 import { sendMail } from "./mail";
 import { AGENCY_WEDDING_LIMIT, formatInr, PLAN_GUEST_LIMIT, PLAN_LABEL, PLAN_PRICE } from "./plans";
 import type { RzpSubscription } from "./razorpay";
@@ -51,9 +52,10 @@ export async function markOrderPaid(orderId: string, paymentId: string): Promise
   const { payment, wedding } = applied;
   await audit(RAZORPAY, "payment.upgrade", payment.userId,
     `${wedding ? `${wedding.partnerOne} & ${wedding.partnerTwo}: ` : ""}${payment.fromPlan ? PLAN_LABEL[payment.fromPlan] : "?"} → ${PLAN_LABEL[payment.plan]}, ${formatInr(payment.amount)} (${paymentId})`);
+  const invoice = await tryIssueInvoice(payment.id);
   await mailOwner(payment.userId, (to, name) => receiptMail(to, name, {
     what: `${PLAN_LABEL[payment.plan]} plan${wedding ? ` for ${wedding.partnerOne} & ${wedding.partnerTwo}` : ""}`,
-    amount: payment.amount, paymentId, at: payment.paidAt ?? new Date(),
+    amount: payment.amount, paymentId, at: payment.paidAt ?? new Date(), invoice,
   }));
   return true;
 }
@@ -95,16 +97,18 @@ export async function syncSubscription(rzp: RzpSubscription): Promise<{ userId: 
 }
 
 /** Records one monthly charge of a subscription (idempotent on the Razorpay payment id). */
-export async function recordSubscriptionCharge(rzpSubscriptionId: string, paymentId: string, amount: number) {
-  const sub = await prisma.subscription.findUnique({ where: { razorpaySubscriptionId: rzpSubscriptionId } });
+export async function recordSubscriptionCharge(rzp: RzpSubscription, paymentId: string, amount: number) {
+  const sub = await prisma.subscription.findUnique({ where: { razorpaySubscriptionId: rzp.id } });
   if (!sub) return;
   const existing = await prisma.payment.findUnique({ where: { razorpayPaymentId: paymentId } });
   if (existing) return;
-  await prisma.payment.create({
-    data: { userId: sub.userId, subscriptionId: sub.id, kind: "SUBSCRIPTION", plan: "AGENCY", amount: amount || PLAN_PRICE.AGENCY, status: "PAID", razorpayPaymentId: paymentId, paidAt: new Date() },
+  const payment = await prisma.payment.create({
+    data: { userId: sub.userId, subscriptionId: sub.id, kind: "SUBSCRIPTION", plan: "AGENCY", amount: amount || PLAN_PRICE.AGENCY, status: "PAID", razorpayPaymentId: paymentId, paidAt: new Date(),
+      periodStart: fromUnix(rzp.current_start), periodEnd: fromUnix(rzp.current_end) },
   });
   await audit(RAZORPAY, "payment.subscription", sub.userId, `Agency monthly, ${formatInr(amount || PLAN_PRICE.AGENCY)} (${paymentId})`);
-  await mailOwner(sub.userId, (to, name) => receiptMail(to, name, { what: "Agency plan, monthly", amount: amount || PLAN_PRICE.AGENCY, paymentId, at: new Date() }));
+  const invoice = await tryIssueInvoice(payment.id);
+  await mailOwner(sub.userId, (to, name) => receiptMail(to, name, { what: "Agency plan, monthly", amount: payment.amount, paymentId, at: payment.paidAt ?? new Date(), invoice }));
 }
 
 /** Plan for a wedding the user adds themselves: Agency while their subscription is paid, else Trial. */

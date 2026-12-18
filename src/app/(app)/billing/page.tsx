@@ -4,21 +4,25 @@ import { LIVE_SUB_STATUSES } from "@/lib/billing";
 import { prisma } from "@/lib/db";
 import { agencyPaid, upgradeQuote } from "@/lib/plans";
 import { razorpayConfig } from "@/lib/razorpay";
+import { issuePendingInvoices } from "@/lib/invoices";
 import { BillingClient } from "./billing-client";
+import { InvoiceDetails } from "./invoice-details";
 
 export const metadata = { title: "Billing" };
 
 export default async function BillingPage({ searchParams }: { searchParams: Promise<{ plan?: string }> }) {
   const sp = await searchParams;
   const { user, wedding, lock } = await requireWedding();
-  const [used, payments, sub] = await Promise.all([
+  await issuePendingInvoices(user.id).catch((e) => console.error("[invoice]", e));
+  const [used, payments, billing, sub] = await Promise.all([
     prisma.guest.count({ where: { weddingId: wedding.id, isDemo: false } }),
     prisma.payment.findMany({
       where: { userId: user.id, status: { not: "CREATED" } },
       orderBy: { createdAt: "desc" },
       take: 30,
-      include: { wedding: { select: { partnerOne: true, partnerTwo: true } } },
+      include: { wedding: { select: { partnerOne: true, partnerTwo: true } }, invoice: { select: { id: true, number: true } } },
     }),
+    prisma.user.findUniqueOrThrow({ where: { id: user.id }, select: { billingName: true, billingAddress: true, billingState: true, billingGstin: true, company: true } }),
     prisma.subscription.findFirst({ where: { userId: user.id, status: { in: LIVE_SUB_STATUSES } }, orderBy: { createdAt: "desc" } }),
   ]);
   const cfg = razorpayConfig();
@@ -50,7 +54,12 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
           amount: p.amount,
           status: p.status,
           ref: p.razorpayPaymentId ?? "",
+          invoice: p.invoice,
         }))}
+      />
+      <InvoiceDetails
+        fallbackName={billing.company || user.name}
+        initial={{ billingName: billing.billingName, billingAddress: billing.billingAddress, billingState: billing.billingState, billingGstin: billing.billingGstin }}
       />
     </>
   );

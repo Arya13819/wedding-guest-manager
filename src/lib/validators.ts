@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { gstinError, GST_STATES } from "./gst";
 import { normalizePhone } from "./phone";
 
 const toPhone = (v: string, ctx: z.RefinementCtx) => {
@@ -184,3 +185,29 @@ export const leadPatch = z.object({
   status: z.enum(["NEW", "CONTACTED", "DEMO_DONE", "WON", "LOST"]).optional(),
   notes: z.string().trim().max(1000).optional(),
 });
+
+// ── Invoices ─────────────────────────────────────────────────────────────
+const gstinField = z.string().trim().toUpperCase().max(15)
+  .refine((v) => v === "" || gstinError(v) === null, { error: (iss) => gstinError(String(iss.input)) ?? "Invalid GSTIN" });
+const stateField = z.string().trim().refine((v) => v === "" || v in GST_STATES, "Choose a state from the list");
+
+/** Seller details for invoices (admin). Every field is required in the form, so no partial. */
+export const invoiceSettingsInput = z.object({
+  legalName: z.string().trim().max(120),
+  address: z.string().trim().max(400),
+  stateCode: stateField,
+  gstin: gstinField,
+  email: emailUpdate,
+  phone: z.string().trim().max(32),
+  prefix: z.string().trim().toUpperCase().regex(/^[A-Z0-9-]{1,10}$/, "Use 1–10 letters, digits or dashes"),
+  sac: z.string().trim().regex(/^\d{6}$/, "SAC is 6 digits"),
+  gstRate: z.number().int().min(0).max(28),
+}).refine((s) => !s.gstin || s.gstin.slice(0, 2) === s.stateCode, { path: ["stateCode"], message: "State must match the first two digits of the GSTIN" });
+
+/** The customer's own details printed on their invoices. */
+export const billingDetailsInput = z.object({
+  billingName: z.string().trim().max(120),
+  billingAddress: z.string().trim().max(400),
+  billingState: stateField,
+  billingGstin: gstinField,
+}).refine((s) => !s.billingGstin || s.billingGstin.slice(0, 2) === s.billingState, { path: ["billingState"], message: "State must match the first two digits of the GSTIN" });

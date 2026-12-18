@@ -1,5 +1,5 @@
 "use client";
-import { Check, CreditCard, Info, Repeat } from "lucide-react";
+import { Check, CreditCard, FileText, Info, Repeat } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useToast } from "@/components/toast";
@@ -19,7 +19,7 @@ type Props = {
   wedding: { label: string; plan: Plan; used: number; limit: number; ended: boolean };
   quotes: { STARTER: number | null; PREMIUM: number | null };
   agency: { paidUntil: string | null; paidNow: boolean; sub: { status: SubStatus; currentEnd: string | null; cancelAtCycleEnd: boolean } | null };
-  payments: { id: string; at: string; what: string; amount: number; status: "CREATED" | "PAID" | "FAILED"; ref: string }[];
+  payments: { id: string; at: string; what: string; amount: number; status: "CREATED" | "PAID" | "FAILED"; ref: string; invoice: { id: string; number: string } | null }[];
 };
 
 // ── Razorpay Checkout (loaded on first use) ─────────────────────────────────
@@ -220,14 +220,19 @@ export function BillingClient({ online, agencyOnline, viewingAs, unverified, hig
                 <thead className="bg-ivory/70 text-xs uppercase tracking-wider text-ink-mute"><tr>
                   <th scope="col" className="px-4 py-3 font-medium">Date</th><th scope="col" className="px-4 py-3 font-medium">For</th>
                   <th scope="col" className="px-4 py-3 text-right font-medium">Amount</th><th scope="col" className="px-4 py-3 font-medium">Status</th>
+                  <th scope="col" className="hidden px-4 py-3 font-medium sm:table-cell">Invoice</th>
                 </tr></thead>
                 <tbody>
                   {payments.map((p) => (
                     <tr key={p.id} className="border-t border-line">
                       <td className="px-4 py-3 text-ink-soft">{fmtDateTime(p.at)}</td>
-                      <td className="px-4 py-3">{p.what}{p.ref && <div className="text-xs text-ink-mute">{p.ref}</div>}</td>
+                      <td className="px-4 py-3">{p.what}{p.ref && <div className="text-xs text-ink-mute">{p.ref}</div>}
+                        {p.invoice && <div className="mt-1 text-xs sm:hidden"><a href={`/invoice/${p.invoice.id}`} target="_blank" rel="noopener" className="inline-flex items-center gap-1 text-gold-dark underline-offset-4 hover:underline"><FileText className="h-3.5 w-3.5" />{p.invoice.number}</a></div>}</td>
                       <td className="px-4 py-3 text-right tabular-nums">{formatInr(p.amount)}</td>
                       <td className="px-4 py-3">{p.status === "PAID" ? <Badge tone="green">Paid</Badge> : <Badge tone="red">Failed</Badge>}</td>
+                      <td className="hidden px-4 py-3 sm:table-cell">{p.invoice
+                        ? <a href={`/invoice/${p.invoice.id}`} target="_blank" rel="noopener" className="inline-flex items-center gap-1 text-gold-dark underline-offset-4 hover:underline"><FileText className="h-3.5 w-3.5" />{p.invoice.number}</a>
+                        : p.status === "PAID" ? <span className="text-xs text-ink-mute">Being prepared</span> : null}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -235,7 +240,7 @@ export function BillingClient({ online, agencyOnline, viewingAs, unverified, hig
             </div>
           )}
         </div>
-        <p className="mt-2 text-xs text-ink-mute">Need a GST invoice or a refund? Contact us with the payment reference shown above.</p>
+        <p className="mt-2 text-xs text-ink-mute">Open an invoice to print it or save it as a PDF. Need a refund? Contact us with the payment reference shown above.</p>
       </section>
 
       <ConfirmModal open={confirmCancel} loading={busy === "cancel"} title="Cancel Agency subscription?"

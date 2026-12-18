@@ -48,7 +48,7 @@ export async function POST(req: Request) {
       default:
         if (evt.event.startsWith("subscription.") && subscription) {
           if (evt.event === "subscription.charged" && payment) {
-            await recordSubscriptionCharge(subscription.entity.id, payment.entity.id, payment.entity.amount ?? 0);
+            await recordSubscriptionCharge(subscription.entity, payment.entity.id, payment.entity.amount ?? 0);
           }
           await syncSubscription(subscription.entity);
         }

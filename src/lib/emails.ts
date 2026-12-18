@@ -31,12 +31,13 @@ export const resetPasswordMail = (to: string, name: string, url: string) =>
   layout(to, "Reset your password", [`Hi ${name},`, "Someone (hopefully you) asked to reset the password for your account."],
     { label: "Choose a new password", url }, ["The link works for 1 hour and only once. If you didn’t ask for this, ignore this email; your password stays the same."]);
 
-export const receiptMail = (to: string, name: string, r: { what: string; amount: number; paymentId: string; at: Date }) =>
+export const receiptMail = (to: string, name: string, r: { what: string; amount: number; paymentId: string; at: Date; invoice?: { id: string; number: string } | null }) =>
   layout(to, `Payment received: ${formatInr(r.amount)}`, [
     `Hi ${name},`,
     `Thank you! We’ve received your payment.`,
-    `For: ${r.what}\nAmount: ${formatInr(r.amount)}\nPayment reference: ${r.paymentId}\nDate: ${r.at.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" })}`,
-  ], { label: "View billing", url: `${appUrl()}/billing` }, ["Need a GST invoice? Reply with your GSTIN and this payment reference."]);
+    `For: ${r.what}\nAmount: ${formatInr(r.amount)}\nPayment reference: ${r.paymentId}${r.invoice ? `\nInvoice: ${r.invoice.number}` : ""}\nDate: ${r.at.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" })}`,
+  ], r.invoice ? { label: "View invoice", url: `${appUrl()}/invoice/${r.invoice.id}` } : { label: "View billing", url: `${appUrl()}/billing` },
+  [r.invoice ? "You can print the invoice or save it as a PDF from that page." : "Your invoice will appear on the Billing page."]);
 
 export const subscriptionTroubleMail = (to: string, name: string, halted: boolean) =>
   layout(to, halted ? "Your Agency plan has stopped" : "Your Agency payment didn’t go through", [

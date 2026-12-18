@@ -74,7 +74,7 @@ Clients change their own password under *Wedding Details → Account*.
     10 weddings with 1000 guests each, and their Trial weddings move to Agency. Weddings bought per wedding keep their plan.
     If a charge fails or they cancel, Agency weddings turn **read-only 3 days after the paid month ends**
     (view and export still work) until they subscribe again. Cancelling stops at the end of the paid month.
-  - Payment history. GST invoices and refunds are handled outside the app (Razorpay dashboard).
+  - Payment history with a link to each payment's invoice. Refunds are handled in the Razorpay dashboard.
 - Prices live in `src/lib/plans.ts` (`PLAN_PRICE`, in paise). The server always works out the amount.
 - Every payment is confirmed twice, by the checkout callback and by the webhook; both are idempotent,
   so a closed browser or a repeated webhook never loses or double-applies a payment.
@@ -92,6 +92,23 @@ database), company name, tagline, phone and website/Instagram. On **Agency** wed
   planner turns it off for that wedding ("Show my branding on this wedding's invitations").
 - The logo type is read from the file's bytes (SVG is refused); logos are served from `/api/branding/logo/<userId>`
   with long caching. Website input is turned into a safe http(s) link ("@handle" becomes an Instagram link).
+
+## Invoices (GST)
+
+Every paid payment (upgrade or monthly Agency charge) gets an invoice automatically, numbered without gaps per
+financial year: `WGM/2026-27/0001`. Customers open them from **Billing** and print or save them as PDF; the receipt
+email links to the invoice.
+
+- **Admin → Invoices → Invoice settings**: legal name, address, state, GSTIN, prefix, SAC (default 998314) and GST
+  rate. Nothing is issued until name, address and state are filled in; payments made before that get their invoice
+  as soon as the settings are saved.
+- **Not GST-registered** (GSTIN blank): a plain *Invoice* with no GST, marked "Supplier not registered under GST".
+- **Registered** (GSTIN filled in): a *Tax invoice*. Prices include GST, so taxable value = price × 100/118. Customer
+  in the seller's state (or state unknown) → CGST + SGST; other state → IGST.
+- Customers can add their business name, address, state and GSTIN under **Billing → Invoice details** (used on
+  later invoices). Invoices store a copy of both parties' details, so later edits never change an issued invoice.
+- **Admin → Invoices**: list per financial year, totals, and **Export CSV** for your accountant / GST return.
+- Get the SAC and invoice format checked by your CA once before going live.
 
 ## Email: confirmation, password reset, receipts
 
@@ -146,4 +163,4 @@ To add a provider, run a worker that selects due `SCHEDULED` reminders and updat
 - The login throttle is in-memory (per instance); use Redis or similar when running several instances.
 - Public RSVP endpoint has no rate limit; put it behind your platform's WAF/rate limiter.
 - Sign-up and forgot-password are throttled per IP in memory (per instance).
-- Not built yet: GST invoices, WhatsApp provider, seating chart.
+- Not built yet: WhatsApp provider, seating chart. Credit notes for refunds are not automated (issue them manually).

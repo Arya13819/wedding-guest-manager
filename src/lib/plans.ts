@@ -14,7 +14,9 @@ export const isExpired = (w: { expiresAt: Date | null }, now = Date.now()) => !!
 // ── Prices & billing ────────────────────────────────────────────────────────
 /** Prices in paise (₹1 = 100 paise). Starter/Premium are one-time per wedding; Agency is monthly. */
 export const PLAN_PRICE: Record<Exclude<Plan, "TRIAL">, number> = { STARTER: 1_999_00, PREMIUM: 4_999_00, AGENCY: 14_999_00 };
-export const formatInr = (paise: number) => `₹${(paise / 100).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+/** ₹4,999 (or ₹4,999.00 with `exact`, for invoices). */
+export const formatInr = (paise: number, exact = false) =>
+  `₹${(paise / 100).toLocaleString("en-IN", exact ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : { maximumFractionDigits: 2 })}`;
 
 /** Days of grace after a paid Agency month ends before Agency weddings turn read-only. */
 export const AGENCY_GRACE_DAYS = 3;
