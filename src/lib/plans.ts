@@ -70,5 +70,5 @@ export function generatePassword(len = 12) {
 export const PRICING = [
   { plan: "STARTER" as Plan, price: formatInr(PLAN_PRICE.STARTER), unit: "per wedding", guests: PLAN_GUEST_LIMIT.STARTER, audience: "Small, intimate weddings", features: ["Digital invitation + QR", "RSVP & food preference", "CSV import / export", "Live response dashboard"] },
   { plan: "PREMIUM" as Plan, price: formatInr(PLAN_PRICE.PREMIUM), unit: "per wedding", guests: PLAN_GUEST_LIMIT.PREMIUM, audience: "Most Indian weddings", highlight: true, features: ["Everything in Starter", "Multiple events (Mehendi, Sangeet…)", "WhatsApp-ready reminders", "Family-wise grouping", "Priority support"] },
-  { plan: "AGENCY" as Plan, price: formatInr(PLAN_PRICE.AGENCY), unit: "per month", guests: PLAN_GUEST_LIMIT.AGENCY, audience: "Planners & agencies", features: [`Up to ${AGENCY_WEDDING_LIMIT} weddings at once`, "One dashboard, many clients", "Your account manager"] },
+  { plan: "AGENCY" as Plan, price: formatInr(PLAN_PRICE.AGENCY), unit: "per month", guests: PLAN_GUEST_LIMIT.AGENCY, audience: "Planners & agencies", features: [`Up to ${AGENCY_WEDDING_LIMIT} weddings at once`, "One dashboard, many clients", "Your logo & name on guest invitations", "Your account manager"] },
 ];

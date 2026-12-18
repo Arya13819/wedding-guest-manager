@@ -54,6 +54,6 @@ Day 0 demo → Day 1 WhatsApp "trial ready" → Day 3 check-in → Day 7 "kitne 
 ## Next builds that raise revenue
 1. ~~Razorpay checkout + self-signup~~ (done), email confirmation + forgot password (done; needs an email provider before going live). Next: GST invoices.
 2. Official WhatsApp Business API sending (needs a Meta-approved number; can be sold as an add-on).
-3. Planner white-label (their logo on guest invitations) — justifies a higher agency price.
-4. Email + forgot-password.
-5. Seating chart / table assignment.
+3. ~~Planner white-label~~ (done: their logo and name on guest invitations, Agency only). Use it in the planner pitch:
+   every guest at every wedding sees the planner's name and number.
+4. Seating chart / table assignment.

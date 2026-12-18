@@ -82,6 +82,17 @@ Clients change their own password under *Wedding Details → Account*.
   access by hand (e.g. after a UPI payment), or clear it for clients you bill manually (their Agency weddings never lock).
   Manual plan changes work as before.
 
+## Planner branding (white-label)
+
+Planners (and anyone with an Agency wedding) get a **Branding** page: logo (PNG/JPG/WebP, max 300 KB, stored in the
+database), company name, tagline, phone and website/Instagram. On **Agency** weddings, guest invitations then show
+"Celebration planned by …" under the cover, at the end of the invitation and on the thank-you screen.
+
+- Hidden when the wedding isn't on Agency, the Agency subscription has lapsed, the company name is blank, or the
+  planner turns it off for that wedding ("Show my branding on this wedding's invitations").
+- The logo type is read from the file's bytes (SVG is refused); logos are served from `/api/branding/logo/<userId>`
+  with long caching. Website input is turned into a safe http(s) link ("@handle" becomes an Instagram link).
+
 ## Email: confirmation, password reset, receipts
 
 - **Confirm email**: link valid 48 hours; "Resend email" in the banner (max 3 links an hour).
@@ -135,4 +146,4 @@ To add a provider, run a worker that selects due `SCHEDULED` reminders and updat
 - The login throttle is in-memory (per instance); use Redis or similar when running several instances.
 - Public RSVP endpoint has no rate limit; put it behind your platform's WAF/rate limiter.
 - Sign-up and forgot-password are throttled per IP in memory (per instance).
-- Not built yet: GST invoices, WhatsApp provider, white-label branding.
+- Not built yet: GST invoices, WhatsApp provider, seating chart.

@@ -122,6 +122,16 @@ model User {
   emailVerifiedAt   DateTime?
   /// Sessions issued before this time are no longer accepted (password changed or reset).
   passwordChangedAt DateTime?
+  /// Planner branding shown on guest invitations of Agency weddings (white-label).
+  brandName         String         @default("")
+  brandTagline      String         @default("")
+  brandPhone        String         @default("")
+  brandWebsite      String         @default("")
+  /// Logo image bytes (PNG/JPEG/WebP, max 300 KB) and its MIME type.
+  brandLogo         Bytes?
+  brandLogoType     String         @default("")
+  /// Changes whenever the logo changes, so browsers fetch the new one.
+  brandLogoAt       DateTime?
   createdAt         DateTime       @default(now())
   weddings          Wedding[]
   auditLogs         AuditLog[]     @relation("AuditTarget")
@@ -210,6 +220,8 @@ model Wedding {
   blessing     String     @default("")
   message      String     @default("")
   rsvpDeadline DateTime?
+  /// Show the planner's branding on this wedding's invitations (Agency weddings only).
+  showBranding Boolean    @default(true)
   plan         Plan       @default(TRIAL)
   /// Maximum real (non-sample) guests. Set per plan, overridable by the admin.
   guestLimit   Int        @default(25)

@@ -157,6 +157,15 @@ export const signupInput = z.object({
   website: z.string().max(200).optional(),
 });
 
+/** Planner branding (white-label). The website is checked and normalised in the route. */
+export const brandingInput = z.object({
+  brandName: z.string().trim().max(60, "Keep it under 60 characters"),
+  brandTagline: z.string().trim().max(80, "Keep it under 80 characters"),
+  brandPhone: phoneUpdate,
+  brandWebsite: z.string().trim().max(200),
+  showBranding: z.boolean(),
+}).partial();
+
 export const passwordChange = z.object({ current: z.string().min(1, "Enter your current password"), next: passwordField });
 
 export const leadInput = z.object({

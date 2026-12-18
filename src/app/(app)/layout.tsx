@@ -5,6 +5,7 @@ import { VerifyBanner } from "@/components/verify-banner";
 import { requireWedding } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { fmtDate } from "@/lib/format";
+import { showsBrandingPage } from "@/lib/branding";
 import { PLAN_LABEL } from "@/lib/plans";
 
 export const dynamic = "force-dynamic";
@@ -17,6 +18,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       couple={`${wedding.partnerOne} & ${wedding.partnerTwo}`}
       dateLabel={fmtDate(wedding.weddingDate)}
       userName={user.name}
+      showBranding={showsBrandingPage(user.accountType, weddings.map((w) => w.plan))}
       switcher={{
         weddings: weddings.map((w) => ({ id: w.id, label: `${w.partnerOne} & ${w.partnerTwo}` })),
         currentId: wedding.id,

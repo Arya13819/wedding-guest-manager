@@ -1,6 +1,7 @@
 "use client";
 import { ArrowLeft, Check, Drumstick, Leaf, MapPin, Shirt } from "lucide-react";
 import { useEffect, useState } from "react";
+import { BrandCredit, type Brand } from "@/components/brand-credit";
 import { Divider, Mandala } from "@/components/ornament";
 import { Stepper } from "@/components/stepper";
 import { Button, Field, cn } from "@/components/ui";
@@ -13,7 +14,7 @@ type Wedding = { partnerOne: string; partnerTwo: string; weekday: string; date: 
 type Ev = { id: string; title: string; weekday: string; date: string; time: string; venue: string; description: string; dressCode: string };
 type Step = "cover" | "invitation" | "rsvp" | "food" | "done";
 
-export function Invitation({ token, guest, wedding, events, readOnly }: { token: string; guest: Guest; wedding: Wedding; events: Ev[]; readOnly: boolean }) {
+export function Invitation({ token, guest, wedding, events, readOnly, brand }: { token: string; guest: Guest; wedding: Wedding; events: Ev[]; readOnly: boolean; brand: Brand | null }) {
   const responded = guest.rsvpStatus !== "PENDING";
   const [step, setStep] = useState<Step>("cover");
   const [saved, setSaved] = useState(guest);
@@ -82,6 +83,7 @@ export function Invitation({ token, guest, wedding, events, readOnly }: { token:
                   <Button variant="gold" className="mt-6 !px-9 !py-3.5 text-base" onClick={() => go(responded ? "done" : "invitation")}>View Invitation</Button>
                 </div>
               </div>
+              {brand && <BrandCredit brand={brand} compact className="mt-8" />}
             </section>
           )}
 
@@ -125,6 +127,7 @@ export function Invitation({ token, guest, wedding, events, readOnly }: { token:
                   <Button variant="gold" className="mt-4 !px-9 !py-3.5" onClick={() => go("rsvp")}>RSVP now</Button>
                 </div>
               </div>
+              {brand && <BrandCredit brand={brand} className="mt-10" />}
             </section>
           )}
 
@@ -193,6 +196,7 @@ export function Invitation({ token, guest, wedding, events, readOnly }: { token:
                 <Button variant="secondary" onClick={() => { setAttending(saved.rsvpStatus === "CONFIRMED"); setCount(Math.max(1, saved.attendees || 1)); setFood(saved.foodPreference); setNotes(saved.dietaryNotes); setServerError(""); go("rsvp"); }}>Change my response</Button>
                 <button className="text-xs text-ink-mute underline underline-offset-4" onClick={() => go("invitation")}>View invitation again</button>
               </div>
+              {brand && <BrandCredit brand={brand} className="mt-12" />}
             </section>
           )}
         </div>

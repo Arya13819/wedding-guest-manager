@@ -1,5 +1,5 @@
 "use client";
-import { Activity, BellRing, CreditCard, LayoutDashboard, LogOut, Mail, Menu, Settings, UtensilsCrossed, Users, X, ClipboardCheck } from "lucide-react";
+import { Activity, BellRing, CreditCard, LayoutDashboard, Palette, LogOut, Mail, Menu, Settings, UtensilsCrossed, Users, X, ClipboardCheck } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -17,10 +17,11 @@ const NAV = [
   { href: "/reminders", label: "Reminders", icon: BellRing },
   { href: "/live", label: "Live Updates", icon: Activity },
   { href: "/settings", label: "Wedding Details", icon: Settings },
+  { href: "/branding", label: "Branding", icon: Palette },
   { href: "/billing", label: "Billing", icon: CreditCard },
 ];
 
-export function AppShell({ couple, dateLabel, userName, switcher, banner, children }: { couple: string; dateLabel: string; userName: string; switcher: SwitcherProps; banner?: React.ReactNode; children: React.ReactNode }) {
+export function AppShell({ couple, dateLabel, userName, switcher, banner, showBranding, children }: { couple: string; dateLabel: string; userName: string; switcher: SwitcherProps; banner?: React.ReactNode; showBranding?: boolean; children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -34,7 +35,7 @@ export function AppShell({ couple, dateLabel, userName, switcher, banner, childr
 
   const nav = (
     <nav className="flex flex-1 flex-col gap-0.5" aria-label="Main">
-      {NAV.map(({ href, label, icon: Icon }) => {
+      {NAV.filter((n) => showBranding || n.href !== "/branding").map(({ href, label, icon: Icon }) => {
         const active = pathname === href || pathname.startsWith(href + "/");
         return (
           <Link key={href} href={href} aria-current={active ? "page" : undefined}
