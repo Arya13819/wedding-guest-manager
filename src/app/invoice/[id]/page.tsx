@@ -35,13 +35,15 @@ export default async function InvoicePage({ params }: Props) {
   const date = i.issuedAt.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
 
   return (
-    <div className="min-h-dvh bg-ivory-deep/60 px-4 py-8 print:bg-white print:p-0">
+    <div className="min-h-dvh bg-ivory-deep/60 px-4 py-8 print:min-h-0 print:bg-white print:p-0">
+      {/* A4 with margins, so nothing touches or runs off the paper edge. */}
+      <style>{`@media print { @page { size: A4 portrait; margin: 14mm 14mm 16mm; } html, body { background: #fff !important; } }`}</style>
       <div className="mx-auto mb-4 flex max-w-3xl items-center justify-between gap-3 print:hidden">
         <Link href={admin ? "/admin/invoices" : "/billing"} className="text-sm text-ink-mute hover:text-ink">← {admin ? "Invoices" : "Billing"}</Link>
         <PrintButton />
       </div>
 
-      <article className="mx-auto max-w-3xl bg-white p-8 text-[13px] leading-relaxed text-ink shadow-card sm:p-12 print:max-w-none print:p-0 print:shadow-none">
+      <article className="mx-auto max-w-3xl bg-white p-8 text-[13px] leading-relaxed text-ink shadow-card sm:p-12 print:w-full print:max-w-none print:p-0 print:text-[12px] print:shadow-none">
         <header className="flex flex-wrap items-start justify-between gap-6 border-b border-line pb-6">
           <div className="max-w-sm">
             <p className="font-serif text-2xl leading-tight">{seller.name}</p>
@@ -87,7 +89,7 @@ export default async function InvoicePage({ params }: Props) {
         </table>
 
         <div className="mt-4 flex justify-end">
-          <dl className="grid w-full max-w-xs grid-cols-[1fr_auto] gap-x-6 gap-y-1">
+          <dl className="grid w-full max-w-xs grid-cols-[1fr_auto] gap-y-1 [&>dd]:pl-6">
             {tax && <>
               <dt className="text-ink-soft">Taxable value</dt><dd className="text-right tabular-nums">{formatInr(i.taxable, true)}</dd>
               {i.igst > 0
