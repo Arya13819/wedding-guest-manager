@@ -12,7 +12,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
   const target = await prisma.user.findUnique({ where: { id } });
   if (!target || target.role === "SUPER_ADMIN") return NextResponse.json({ error: "Client not found." }, { status: 404 });
   const password = generatePassword();
-  await prisma.user.update({ where: { id }, data: { passwordHash: await bcrypt.hash(password, 11) } });
+  await prisma.user.update({ where: { id }, data: { passwordHash: await bcrypt.hash(password, 11), passwordChangedAt: new Date() } }); // signs the client out everywhere
   await audit(ctx.user, "client.reset_password", id);
   return NextResponse.json({ password });
 }

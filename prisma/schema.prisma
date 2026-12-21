@@ -32,6 +32,42 @@ enum Plan {
   AGENCY
 }
 
+enum InvoiceKind {
+  /// Registered supplier: GST charged (CGST+SGST or IGST).
+  TAX_INVOICE
+  /// Supplier not registered under GST: no GST charged.
+  INVOICE
+}
+
+enum TokenKind {
+  VERIFY_EMAIL
+  RESET_PASSWORD
+}
+
+enum PaymentKind {
+  PLAN_UPGRADE
+  SUBSCRIPTION
+}
+
+enum PaymentStatus {
+  CREATED
+  PAID
+  FAILED
+}
+
+/// Mirrors Razorpay subscription states.
+enum SubscriptionStatus {
+  CREATED
+  AUTHENTICATED
+  ACTIVE
+  PENDING
+  HALTED
+  PAUSED
+  CANCELLED
+  COMPLETED
+  EXPIRED
+}
+
 enum GuestCategory {
   FAMILY
   FRIENDS
@@ -70,23 +106,110 @@ enum ReminderStatus {
 }
 
 model User {
-  id            String      @id @default(cuid())
-  email         String      @unique
-  name          String
-  passwordHash  String
-  role          Role        @default(ORGANIZER)
-  accountType   AccountType @default(COUPLE)
-  company       String      @default("")
-  phone         String      @default("")
-  notes         String      @default("")
+  id                String         @id @default(cuid())
+  email             String         @unique
+  name              String
+  passwordHash      String
+  role              Role           @default(ORGANIZER)
+  accountType       AccountType    @default(COUPLE)
+  company           String         @default("")
+  phone             String         @default("")
+  notes             String         @default("")
   /// How many weddings this client may own (couples 1, planners more).
-  weddingLimit  Int         @default(1)
+  weddingLimit      Int            @default(1)
   /// Suspended accounts cannot sign in. Guest invitation links keep working.
-  active        Boolean     @default(true)
-  lastLoginAt   DateTime?
-  createdAt     DateTime    @default(now())
-  weddings      Wedding[]
-  auditLogs     AuditLog[]  @relation("AuditTarget")
+  active            Boolean        @default(true)
+  lastLoginAt       DateTime?
+  /// Agency access paid by subscription until this time (plus a short grace).
+  /// Null = not billed by subscription (e.g. set up manually by the admin): never locked.
+  agencyUntil       DateTime?
+  /// "admin" for accounts the admin created, "signup" for self sign-up.
+  source            String         @default("admin")
+  /// Set when the user clicked the verification link (or reset their password by email).
+  emailVerifiedAt   DateTime?
+  /// Sessions issued before this time are no longer accepted (password changed or reset).
+  passwordChangedAt DateTime?
+  /// Planner branding shown on guest invitations of Agency weddings (white-label).
+  brandName         String         @default("")
+  brandTagline      String         @default("")
+  brandPhone        String         @default("")
+  brandWebsite      String         @default("")
+  /// Logo image bytes (PNG/JPEG/WebP, max 300 KB) and its MIME type.
+  brandLogo         Bytes?
+  brandLogoType     String         @default("")
+  /// Changes whenever the logo changes, so browsers fetch the new one.
+  brandLogoAt       DateTime?
+  /// Customer's details printed on their invoices (optional; defaults to name/company).
+  billingName       String         @default("")
+  billingAddress    String         @default("")
+  /// Two-digit GST state code, e.g. "08" for Rajasthan. Decides CGST+SGST vs IGST.
+  billingState      String         @default("")
+  billingGstin      String         @default("")
+  createdAt         DateTime       @default(now())
+  weddings          Wedding[]
+  auditLogs         AuditLog[]     @relation("AuditTarget")
+  payments          Payment[]
+  subscriptions     Subscription[]
+  authTokens        AuthToken[]
+  invoices          Invoice[]
+}
+
+/// One-time email links. Only a SHA-256 hash of the token is stored.
+model AuthToken {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind      TokenKind
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, kind, createdAt])
+}
+
+/// One Razorpay order (plan upgrade) or one subscription charge.
+model Payment {
+  id                String        @id @default(cuid())
+  userId            String
+  user              User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  weddingId         String?
+  wedding           Wedding?      @relation(fields: [weddingId], references: [id], onDelete: SetNull)
+  subscriptionId    String?
+  subscription      Subscription? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+  kind              PaymentKind
+  plan              Plan
+  fromPlan          Plan?
+  /// Amount in paise.
+  amount            Int
+  currency          String        @default("INR")
+  status            PaymentStatus @default(CREATED)
+  razorpayOrderId   String?       @unique
+  razorpayPaymentId String?       @unique
+  createdAt         DateTime      @default(now())
+  paidAt            DateTime?
+  /// For a subscription charge: the month it pays for.
+  periodStart       DateTime?
+  periodEnd         DateTime?
+  invoice           Invoice?
+
+  @@index([userId, createdAt])
+}
+
+model Subscription {
+  id                     String             @id @default(cuid())
+  userId                 String
+  user                   User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  razorpaySubscriptionId String             @unique
+  status                 SubscriptionStatus @default(CREATED)
+  currentStart           DateTime?
+  currentEnd             DateTime?
+  cancelAtCycleEnd       Boolean            @default(false)
+  createdAt              DateTime           @default(now())
+  updatedAt              DateTime           @updatedAt
+  payments               Payment[]
+
+  @@index([userId, createdAt])
 }
 
 model AuditLog {
@@ -104,26 +227,29 @@ model AuditLog {
 }
 
 model Wedding {
-  id          String     @id @default(cuid())
-  ownerId     String
-  owner       User       @relation(fields: [ownerId], references: [id], onDelete: Cascade)
-  partnerOne  String
-  partnerTwo  String
-  weddingDate DateTime
-  venue       String
-  city        String     @default("")
-  blessing    String     @default("")
-  message     String     @default("")
+  id           String     @id @default(cuid())
+  ownerId      String
+  owner        User       @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  partnerOne   String
+  partnerTwo   String
+  weddingDate  DateTime
+  venue        String
+  city         String     @default("")
+  blessing     String     @default("")
+  message      String     @default("")
   rsvpDeadline DateTime?
-  plan        Plan       @default(TRIAL)
+  /// Show the planner's branding on this wedding's invitations (Agency weddings only).
+  showBranding Boolean    @default(true)
+  plan         Plan       @default(TRIAL)
   /// Maximum real (non-sample) guests. Set per plan, overridable by the admin.
-  guestLimit  Int        @default(25)
+  guestLimit   Int        @default(25)
   /// After this date the wedding becomes read-only for the organizer.
-  expiresAt   DateTime?
-  createdAt   DateTime   @default(now())
-  events      Event[]
-  guests      Guest[]
-  reminders   Reminder[]
+  expiresAt    DateTime?
+  createdAt    DateTime   @default(now())
+  events       Event[]
+  guests       Guest[]
+  reminders    Reminder[]
+  payments     Payment[]
 }
 
 model Event {
@@ -200,19 +326,72 @@ model Reminder {
 
 /// Enquiries from the public landing page; worked by the super admin.
 model Lead {
-  id        String     @id @default(cuid())
+  id        String      @id @default(cuid())
   name      String
   phone     String
-  email     String     @default("")
+  email     String      @default("")
   kind      AccountType @default(COUPLE)
-  city      String     @default("")
-  volume    String     @default("")
-  message   String     @default("")
-  source    String     @default("website")
-  status    LeadStatus @default(NEW)
-  notes     String     @default("")
-  createdAt DateTime   @default(now())
-  updatedAt DateTime   @updatedAt
+  city      String      @default("")
+  volume    String      @default("")
+  message   String      @default("")
+  source    String      @default("website")
+  status    LeadStatus  @default(NEW)
+  notes     String      @default("")
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
 
   @@index([status, createdAt])
+}
+
+/// The platform owner's details for invoices. A single row with id "default", edited in Admin → Invoice settings.
+model InvoiceSettings {
+  id        String   @id @default("default")
+  legalName String   @default("")
+  address   String   @default("")
+  stateCode String   @default("")
+  /// Blank = not registered under GST: invoices carry no GST.
+  gstin     String   @default("")
+  email     String   @default("")
+  phone     String   @default("")
+  prefix    String   @default("WGM")
+  sac       String   @default("998314")
+  gstRate   Int      @default(18)
+  updatedAt DateTime @updatedAt
+}
+
+/// Gap-free invoice numbers per Indian financial year ("2026-27").
+model InvoiceCounter {
+  fy   String @id
+  last Int    @default(0)
+}
+
+/// An issued invoice. Seller and buyer details are frozen at the time of issue.
+model Invoice {
+  id                String      @id @default(cuid())
+  number            String      @unique
+  fy                String
+  kind              InvoiceKind
+  issuedAt          DateTime
+  /// Kept when the customer account is deleted (accounting records).
+  userId            String?
+  user              User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  paymentId         String?     @unique
+  payment           Payment?    @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+  razorpayPaymentId String      @default("")
+  seller            Json
+  buyer             Json
+  description       String
+  sac               String
+  placeOfSupply     String      @default("")
+  gstRate           Int         @default(0)
+  /// All amounts in paise. total = taxable + cgst + sgst + igst.
+  total             Int
+  taxable           Int
+  cgst              Int         @default(0)
+  sgst              Int         @default(0)
+  igst              Int         @default(0)
+  createdAt         DateTime    @default(now())
+
+  @@index([userId, issuedAt])
+  @@index([issuedAt])
 }

@@ -14,9 +14,10 @@ export type SwitcherProps = {
   used: number;
   limit: number;
   expired: boolean;
+  lockLabel?: string;
 };
 
-export function WeddingSwitcher({ couple, dateLabel, weddings, currentId, canAdd, planLabel, used, limit, expired }: SwitcherProps & { couple: string; dateLabel: string }) {
+export function WeddingSwitcher({ couple, dateLabel, weddings, currentId, canAdd, planLabel, used, limit, expired, lockLabel }: SwitcherProps & { couple: string; dateLabel: string }) {
   const router = useRouter();
   const toast = useToast();
   const [adding, setAdding] = useState(false);
@@ -48,7 +49,7 @@ export function WeddingSwitcher({ couple, dateLabel, weddings, currentId, canAdd
           <div className="h-1 overflow-hidden rounded-full bg-gold/20" role="progressbar" aria-valuenow={used} aria-valuemin={0} aria-valuemax={limit} aria-label="Guest limit used">
             <div className={cn("h-full rounded-full transition-all", near ? "bg-red-600" : "bg-gold")} style={{ width: `${pct}%` }} />
           </div>
-          {expired && <p className="mt-2 text-[11px] font-medium text-red-700">Ended · read-only</p>}
+          {expired && <p className="mt-2 text-[11px] font-medium text-red-700">{lockLabel ?? "Ended · read-only"}</p>}
         </div>
       </div>
       {canAdd && (
@@ -92,7 +93,7 @@ function AddWeddingModal({ onClose }: { onClose: () => void }) {
           <Field label="Venue" error={errors.venue}>{(id, bad) => <input id={id} className={`input ${bad ? "input-error" : ""}`} value={f.venue} onChange={(e) => set("venue", e.target.value)} />}</Field>
           <Field label="City">{(id) => <input id={id} className="input" value={f.city} onChange={(e) => set("city", e.target.value)} />}</Field>
         </div>
-        <p className="text-xs text-ink-mute">New weddings start on the Trial plan (25 guests). Your account manager can upgrade them.</p>
+        <p className="text-xs text-ink-mute">New weddings start on the Trial plan (25 guests), or on Agency while your Agency subscription is active. Upgrade any time from Billing.</p>
         <div className="flex justify-end gap-2"><Button type="button" variant="secondary" onClick={onClose}>Cancel</Button><Button type="submit" loading={busy}>Add wedding</Button></div>
       </form>
     </Modal>

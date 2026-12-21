@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
+import { brandingVisible, logoUrl, websiteLabel } from "@/lib/branding";
 import { prisma } from "@/lib/db";
 import { fmtDate, fmtTime, fmtWeekday } from "@/lib/format";
 import { Invitation } from "./invitation";
@@ -13,7 +14,14 @@ export default async function InvitePage({ params, searchParams }: { params: Pro
   const { preview } = await searchParams;
   const guest = await prisma.guest.findUnique({
     where: { token },
-    include: { wedding: { include: { events: { orderBy: { startsAt: "asc" } } } } },
+    include: {
+      wedding: {
+        include: {
+          events: { orderBy: { startsAt: "asc" } },
+          owner: { select: { id: true, agencyUntil: true, brandName: true, brandTagline: true, brandPhone: true, brandWebsite: true, brandLogoAt: true } },
+        },
+      },
+    },
   });
   if (!guest) notFound();
 
@@ -24,8 +32,13 @@ export default async function InvitePage({ params, searchParams }: { params: Pro
   }
 
   const w = guest.wedding;
+  const o = w.owner;
+  const brand = brandingVisible(w, o)
+    ? { name: o.brandName, tagline: o.brandTagline, phone: o.brandPhone, website: o.brandWebsite, websiteLabel: o.brandWebsite ? websiteLabel(o.brandWebsite) : "", logo: logoUrl(o.id, o.brandLogoAt) }
+    : null;
   return (
     <Invitation
+      brand={brand}
       token={token}
       readOnly={isOrganizer}
       guest={{

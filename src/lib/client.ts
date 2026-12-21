@@ -1,6 +1,6 @@
 export type ApiResult<T = unknown> = { ok: true; data: T } | { ok: false; error: string; fields: Record<string, string> };
 
-export async function api<T = unknown>(url: string, method: "GET" | "POST" | "PATCH" | "DELETE", body?: unknown): Promise<ApiResult<T>> {
+export async function api<T = unknown>(url: string, method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE", body?: unknown): Promise<ApiResult<T>> {
   try {
     const res = await fetch(url, {
       method,

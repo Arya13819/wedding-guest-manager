@@ -27,7 +27,10 @@ export default async function Landing() {
     <div className="min-h-dvh">
       <header className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-4 sm:px-8">
         <Logo className="[&_span:last-child]:text-base sm:[&_span:last-child]:text-xl" />
-        <Link href="/login" className="rounded-full border border-line-strong bg-white px-4 py-2 text-sm font-medium hover:border-ink">Sign in</Link>
+        <div className="flex items-center gap-2">
+          <Link href="/login" className="rounded-full px-4 py-2 text-sm font-medium hover:bg-ivory-deep">Sign in</Link>
+          <Link href="/signup" className="rounded-full bg-ink px-4 py-2 text-sm font-medium text-ivory hover:bg-black">Start free</Link>
+        </div>
       </header>
 
       <section className="mx-auto max-w-4xl px-4 pb-14 pt-10 text-center sm:px-8 sm:pt-16">
@@ -36,7 +39,8 @@ export default async function Landing() {
         <h1 className="mt-3 text-4xl leading-tight sm:text-6xl">Stop chasing guests on WhatsApp. <span className="text-gold-dark">Get your final count.</span></h1>
         <p className="mx-auto mt-5 max-w-2xl text-base text-ink-soft sm:text-lg">Send each guest a beautiful digital invitation. They RSVP and choose veg / non-veg in 30 seconds. You see everything live — in one dashboard.</p>
         <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <a href="#demo" className="rounded-full bg-ink px-6 py-3 text-sm font-medium text-ivory hover:bg-black">Get a free demo</a>
+          <Link href="/signup" className="rounded-full bg-ink px-6 py-3 text-sm font-medium text-ivory hover:bg-black">Start free: 25 guests</Link>
+          <a href="#demo" className="rounded-full border border-line-strong bg-white px-6 py-3 text-sm font-medium hover:border-ink">Get a free demo</a>
           <a href="#pricing" className="rounded-full border border-line-strong bg-white px-6 py-3 text-sm font-medium hover:border-ink">See pricing</a>
         </div>
       </section>
@@ -56,7 +60,7 @@ export default async function Landing() {
 
       <section id="pricing" className="mx-auto max-w-6xl scroll-mt-6 px-4 pb-16 sm:px-8">
         <h2 className="text-center text-3xl sm:text-4xl">Simple pricing</h2>
-        <p className="mt-2 text-center text-sm text-ink-mute">One-time per wedding for couples. Monthly for planners. No hidden charges.</p>
+        <p className="mt-2 text-center text-sm text-ink-mute">One-time per wedding for couples. Monthly for planners. Pay by UPI, card or netbanking. Start free with 25 guests.</p>
         <div className="mt-8 grid gap-4 lg:grid-cols-3">
           {PRICING.map((p) => (
             <div key={p.plan} className={`card flex flex-col p-6 ${p.highlight ? "border-gold ring-1 ring-gold" : ""}`}>
@@ -68,7 +72,7 @@ export default async function Landing() {
               <ul className="mt-5 flex-1 space-y-2 text-sm">
                 {p.features.map((f) => <li key={f} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-green-600" />{f}</li>)}
               </ul>
-              <a href="#demo" className={`mt-6 rounded-full px-5 py-2.5 text-center text-sm font-medium ${p.highlight ? "bg-gold text-white hover:bg-gold-dark" : "border border-line-strong hover:border-ink"}`}>Get started</a>
+              <Link href={`/signup?plan=${p.plan}`} className={`mt-6 rounded-full px-5 py-2.5 text-center text-sm font-medium ${p.highlight ? "bg-gold text-white hover:bg-gold-dark" : "border border-line-strong hover:border-ink"}`}>Get started</Link>
             </div>
           ))}
         </div>
