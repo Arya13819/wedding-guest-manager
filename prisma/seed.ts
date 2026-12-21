@@ -33,6 +33,11 @@ let seedN = 7;
 const rnd = () => ((seedN = (seedN * 9301 + 49297) % 233280) / 233280);
 
 async function main() {
+  // `npm run db:admin` (for the live database): create or update only the admin, no demo data.
+  const adminOnly = process.env.SEED_ADMIN_ONLY === "1";
+  if (adminOnly && (!process.env.SEED_ADMIN_EMAIL || (process.env.SEED_ADMIN_PASSWORD ?? "").length < 12)) {
+    throw new Error("Set SEED_ADMIN_EMAIL and a SEED_ADMIN_PASSWORD of at least 12 characters first.");
+  }
   const email = (process.env.SEED_ORGANIZER_EMAIL ?? "organizer@example.com").toLowerCase();
   const password = process.env.SEED_ORGANIZER_PASSWORD ?? "ChangeMe123!";
   const passwordHash = await bcrypt.hash(password, 11);
@@ -45,6 +50,10 @@ async function main() {
     update: { passwordHash: await bcrypt.hash(adminPassword, 11), role: "SUPER_ADMIN" },
     create: { email: adminEmail, name: "Platform Admin", role: "SUPER_ADMIN", passwordHash: await bcrypt.hash(adminPassword, 11), weddingLimit: 1 },
   });
+  if (adminOnly) {
+    console.log(`Admin ready: ${adminEmail} (password from SEED_ADMIN_PASSWORD).`);
+    return;
+  }
   console.log(`Admin login: ${adminEmail} / ${adminPassword}`);
 
   const user = await prisma.user.upsert({

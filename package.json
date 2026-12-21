@@ -10,6 +10,7 @@
     "db:local": "bash scripts/local-db.sh",
     "db:push": "prisma db push",
     "db:seed": "tsx prisma/seed.ts",
+    "db:admin": "SEED_ADMIN_ONLY=1 tsx prisma/seed.ts",
     "db:reset": "prisma db push --force-reset && tsx prisma/seed.ts",
     "setup": "npm run db:local && npm run db:push && npm run db:seed",
     "test": "tsx --test tests/*.test.ts"

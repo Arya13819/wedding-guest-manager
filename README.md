@@ -157,6 +157,19 @@ No provider is integrated. Reminders are stored and scheduled, and the UI states
 click-to-chat link with a pre-filled message that you send yourself, then tap **Mark sent**.
 To add a provider, run a worker that selects due `SCHEDULED` reminders and updates `status` to `SENT`/`FAILED`.
 
+## Deploying (Vercel + Neon)
+
+1. **Neon** (Postgres): create a project in Asia Pacific (Singapore). Copy two connection strings: the *pooled* one
+   (host has `-pooler`) for the app, and the *direct* one for schema changes.
+2. Create tables and the admin, from your machine, with the **direct** string:
+   `DATABASE_URL="<direct>" npx prisma db push` then
+   `DATABASE_URL="<direct>" SEED_ADMIN_EMAIL=… SEED_ADMIN_PASSWORD=… npm run db:admin` (admin only, no demo data).
+3. **Vercel**: import the GitHub repo. Environment variables: `DATABASE_URL` (pooled string), `AUTH_SECRET`
+   (new random value, see `.env.production.local`), `APP_URL` (the site address, e.g. `https://xyz.vercel.app`),
+   plus `RAZORPAY_*`, `RESEND_API_KEY`, `MAIL_FROM` when you have them. Functions run in Singapore (`vercel.json`),
+   next to the database.
+4. After changing `prisma/schema.prisma`, run step 2's `db push` against the live database before deploying.
+
 ## Production notes
 
 - Set a strong `AUTH_SECRET`, serve over HTTPS (cookies become `Secure` in production), and use a managed Postgres.
