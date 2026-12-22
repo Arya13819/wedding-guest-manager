@@ -1,6 +1,7 @@
 "use client";
 import clsx from "clsx";
 import { Loader2, X } from "lucide-react";
+import { createPortal } from "react-dom";
 import { useEffect, useId, useRef } from "react";
 
 export const cn = clsx;
@@ -70,8 +71,10 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
       prev?.focus?.();
     };
   }, [open, onClose]);
-  if (!open) return null;
-  return (
+  if (!open || typeof document === "undefined") return null;
+  // Rendered into <body>: an animated (transformed) parent would otherwise trap the "fixed" overlay inside it,
+  // so the sticky header showed on top and the modal's top was hidden on short screens.
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label={title}>
       <div className="absolute inset-0 bg-ink/40 backdrop-blur-[2px]" onClick={onClose} />
       <div ref={ref} className={cn("animate-fade-up relative max-h-[92dvh] w-full overflow-y-auto rounded-t-2xl bg-ivory p-5 shadow-2xl sm:rounded-2xl sm:p-7", wide ? "sm:max-w-2xl" : "sm:max-w-lg")}>
@@ -81,7 +84,8 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
         </div>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
