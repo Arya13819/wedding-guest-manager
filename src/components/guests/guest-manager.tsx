@@ -113,7 +113,7 @@ export function GuestManager({ guests, tools = false, weddingName }: { guests: G
         {g.dietaryNotes && <div className="mt-0.5 max-w-[16rem] truncate text-xs text-ink-mute" title={g.dietaryNotes}>{g.dietaryNotes}</div>}
       </td>
       <td className="px-4 py-3.5 text-sm text-ink-soft">{g.familyName || <span className="text-ink-mute">{CATEGORY_LABEL[g.category]}</span>}</td>
-      <td className="px-4 py-3.5 text-sm tabular-nums text-ink-soft">{g.phone ? formatPhone(g.phone) : "—"}</td>
+      <td className="whitespace-nowrap px-4 py-3.5 text-sm tabular-nums text-ink-soft">{g.phone ? formatPhone(g.phone) : "—"}</td>
       <td className="px-4 py-3.5 text-sm tabular-nums">
         {g.rsvpStatus === "CONFIRMED" ? <><strong>{g.attendees}</strong><span className="text-ink-mute"> of {g.invitedCount}</span></> : <span className="text-ink-mute">0 of {g.invitedCount}</span>}
         {g.plusOneAllowed && <span className="ml-1.5 rounded bg-gold-soft px-1 text-[10px] font-medium text-gold-dark">+1</span>}
@@ -194,7 +194,7 @@ export function GuestManager({ guests, tools = false, weddingName }: { guests: G
           <EmptyState icon={<Search className="h-5 w-5" />} title="No guests match" body="Try a different search or clear the filters." action={<Button variant="secondary" onClick={clear}>Clear filters</Button>} />
         ) : (
           <>
-            <div className="hidden overflow-x-auto md:block">
+            <div className="relative hidden overflow-x-auto md:block">
               <table className="w-full min-w-[56rem] text-left">
                 <thead className="bg-ivory/70 text-xs uppercase tracking-wider text-ink-mute">
                   <tr>

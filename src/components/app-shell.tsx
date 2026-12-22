@@ -62,7 +62,7 @@ export function AppShell({ couple, dateLabel, userName, switcher, banner, showBr
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[17rem_1fr]">
-      <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line bg-white/60 p-5 lg:flex">
+      <aside className="sticky top-0 hidden h-dvh flex-col overflow-y-auto border-r border-line bg-white/60 p-5 lg:flex">
         <Link href="/dashboard" className="mb-7 px-1"><Logo /></Link>
         {card}{nav}{footer}
       </aside>

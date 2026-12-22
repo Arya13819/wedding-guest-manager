@@ -26,10 +26,10 @@ export default async function Landing() {
   return (
     <div className="min-h-dvh">
       <header className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-4 sm:px-8">
-        <Logo className="[&_span:last-child]:text-base sm:[&_span:last-child]:text-xl" />
-        <div className="flex items-center gap-2">
-          <Link href="/login" className="rounded-full px-4 py-2 text-sm font-medium hover:bg-ivory-deep">Sign in</Link>
-          <Link href="/signup" className="rounded-full bg-ink px-4 py-2 text-sm font-medium text-ivory hover:bg-black">Start free</Link>
+        <Logo className="min-w-0 [&_span:last-child]:text-base sm:[&_span:last-child]:text-xl" />
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+          <Link href="/login" className="whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium hover:bg-ivory-deep sm:px-4">Sign in</Link>
+          <Link href="/signup" className="whitespace-nowrap rounded-full bg-ink px-3 py-2 text-sm font-medium text-ivory hover:bg-black sm:px-4">Start free</Link>
         </div>
       </header>
 

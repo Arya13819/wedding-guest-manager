@@ -46,8 +46,8 @@ export function RsvpManager({ guests }: { guests: GuestDTO[] }) {
               </div>
               {g.dietaryNotes && <div className="mt-1 text-xs italic text-ink-soft">“{g.dietaryNotes}”</div>}
             </div>
-            <div className="flex items-center gap-6 text-sm">
-              <div className="tabular-nums"><span className="font-serif text-2xl">{g.rsvpStatus === "CONFIRMED" ? g.attendees : "–"}</span><span className="text-ink-mute"> / {g.invitedCount}</span></div>
+            <div className="flex items-center gap-4 text-sm sm:gap-6">
+              <div className="shrink-0 whitespace-nowrap tabular-nums"><span className="font-serif text-2xl">{g.rsvpStatus === "CONFIRMED" ? g.attendees : "–"}</span><span className="text-ink-mute"> / {g.invitedCount}</span></div>
               <FoodTag food={g.foodPreference} />
               <Button size="sm" variant="secondary" onClick={() => setEditing(g)}><Pencil className="h-3.5 w-3.5" />Update</Button>
             </div>
